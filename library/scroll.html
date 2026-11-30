@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AntiDesign library: scroll</title>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Castoro:ital@0;1&family=Chivo+Mono:wght@400;700&family=Gluten:wght@400..800&family=Italiana&family=League+Gothic&family=Limelight&family=Michroma&family=Mona+Sans:wdth,wght@75..125,400..900&family=Tektur:wdth,wght@75..100,400..900&display=swap" rel="stylesheet">
+<style>
+/* Shell: the gallery around the specimens. Not part of any specimen; never copy it. */
+body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,system-ui,sans-serif}
+.shell{max-width:1240px;margin:0 auto;padding:32px 16px 96px}
+.shell>h1{margin:0;font-size:24px}
+.shell>p{margin:4px 0 0;max-width:70ch}
+.index{display:flex;flex-wrap:wrap;gap:6px 16px;margin:20px 0 36px;padding:0;list-style:none;font-size:14px}
+.index a{color:#141414}
+.spec{margin:0 0 40px;border:2px solid #141414;background:#FFFFFF;scroll-margin-top:16px}
+.spec>header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;padding:10px 14px;border-bottom:2px solid #141414;font-size:14px}
+.spec>header h2{margin:0;font-size:16px}
+.spec>header code{font:600 13px ui-monospace,monospace;background:#141414;color:#FFFFFF;padding:2px 6px}
+.spec>header p{margin:0;flex:1 1 320px}
+.stage{position:relative;min-height:360px;display:grid;place-items:center;padding:48px 20px;overflow:hidden;box-sizing:border-box}
+.replay{position:absolute;top:10px;right:10px;font:600 13px ui-sans-serif,system-ui,sans-serif;padding:8px 12px;min-height:40px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.replay:focus-visible,.index a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* scr-01 Page tilts into a floor (Michroma) */
+#scr-01 .stage{display:block;place-items:normal;padding:0;overflow:clip}
+#scr-01 .s01-track{height:320vh}
+#scr-01 .s01-frame{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1000px;perspective-origin:50% 8%;background:linear-gradient(#0E2A22 0 25%,#173D31)}
+#scr-01 .s01-brand,#scr-01 .s01-cap{position:absolute;left:12px;right:12px;z-index:1;margin:0;padding:6px 8px;background:#0E2A22;width:fit-content;max-width:calc(100% - 40px)}
+#scr-01 .s01-brand{top:12px;font:13px/1.5 Michroma,'Arial Black',sans-serif;letter-spacing:.04em}
+#scr-01 .s01-cap{bottom:12px;font:12px/1.5 ui-monospace,monospace}
+#scr-01 .s01-page{position:absolute;top:0;left:0;right:0;margin:0 auto;width:min(560px,84%);transform-origin:50% 0;will-change:transform}
+#scr-01 .s01-sec{box-sizing:border-box;min-height:200px;margin:0 0 14px;padding:20px 22px;background:#F2EEDC;color:#14261F;border-left:10px solid #D98E2B}
+#scr-01 .s01-n{margin:0 0 8px;font:700 13px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+#scr-01 .s01-sec h3{margin:0 0 8px;font:400 clamp(22px,4vw,32px)/1.2 Michroma,'Arial Black',sans-serif}
+#scr-01 .s01-sec p{margin:0;max-width:52ch}
+@media (prefers-reduced-motion:reduce){#scr-01 .s01-track{height:auto}#scr-01 .s01-frame{position:static;height:auto;padding:64px 0 72px;perspective:none}#scr-01 .s01-page{position:static;transform:none}}
+/* scr-02 Genie pinch (Caprasimo) */
+#scr-02 .s02{width:min(520px,100%)}
+#scr-02 .s02-brand{margin:0 0 20px;font:15px/1.4 Caprasimo,Georgia,serif}
+#scr-02 .s02-list{margin:0;padding:0;list-style:none}
+#scr-02 .s02-card{margin:0 0 16px;padding:18px 20px;background:#FFFDF7;border:2px solid #1D1A14;will-change:clip-path,transform}
+#scr-02 .s02-tag{display:inline-block;margin:0 0 6px;padding:2px 8px;background:#A3221A;color:#FFFDF7;font:700 13px ui-monospace,monospace}
+#scr-02 .s02-card h3{margin:0 0 4px;font:400 clamp(24px,4vw,32px)/1.15 Caprasimo,Georgia,serif}
+#scr-02 .s02-card p:last-child{margin:0}
+#scr-02 small{display:block;font:12px/1.5 ui-monospace,monospace}
+/* scr-03 Turn the object, swap the label (Limelight) */
+#scr-03 .stage{display:block;place-items:normal;padding:0;overflow:clip}
+#scr-03 .s03-track{height:300vh}
+#scr-03 .s03-frame{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;align-items:center;gap:12px;padding:16px;box-sizing:border-box;overflow:hidden}
+#scr-03 .s03-brand{margin:0;font:15px/1.4 Limelight,Georgia,serif;text-align:center}
+#scr-03 .s03-scene{--w:200px;--h:280px;--d:110px;width:var(--w);height:var(--h);perspective:1000px}
+#scr-03 .s03-box{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-14deg)}
+#scr-03 .s03-face{position:absolute;box-sizing:border-box;backface-visibility:hidden;background:#6E1A27;color:#F4DE9C;border:2px solid #E6C77A}
+#scr-03 .s03-front,#scr-03 .s03-back{inset:0;display:grid;align-content:space-between;justify-items:center;padding:22px 12px;text-align:center}
+#scr-03 .s03-front{transform:translateZ(calc(var(--d) / 2))}
+#scr-03 .s03-back{transform:rotateY(180deg) translateZ(calc(var(--d) / 2))}
+#scr-03 .s03-left,#scr-03 .s03-right{top:0;left:calc(50% - var(--d) / 2);width:var(--d);height:100%;background:#5A1520;display:grid;place-items:center}
+#scr-03 .s03-left{transform:rotateY(-90deg) translateZ(calc(var(--w) / 2))}
+#scr-03 .s03-right{transform:rotateY(90deg) translateZ(calc(var(--w) / 2))}
+#scr-03 .s03-top{left:0;top:calc(50% - var(--d) / 2);width:100%;height:var(--d);background:#E6C77A;transform:rotateX(90deg) translateZ(calc(var(--h) / 2))}
+#scr-03 .s03-house{font:13px/1.2 Limelight,Georgia,serif;letter-spacing:.12em;text-transform:uppercase}
+#scr-03 .s03-label{font:400 28px/1.05 Limelight,Georgia,serif}
+#scr-03 .s03-note{font:12px/1.3 ui-monospace,monospace}
+#scr-03 .s03-side{writing-mode:vertical-rl;font:13px Limelight,Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
+#scr-03 .s03-now{margin:0;font:18px/1.4 Limelight,Georgia,serif;text-align:center}
+#scr-03 small{font:12px/1.5 ui-monospace,monospace;max-width:66ch;text-align:center}
+#scr-03 .s03-all{margin:0;padding-left:20px}
+@media (prefers-reduced-motion:reduce){#scr-03 .s03-track{height:auto}#scr-03 .s03-frame{position:static;height:auto;padding:48px 16px}#scr-03 .s03-all{position:static;width:auto;height:auto;clip:auto;white-space:normal;font:15px/1.5 ui-sans-serif,system-ui,sans-serif}#scr-03 .s03-now{display:none}}
+/* scr-04 Tunnel to warp speed (Tektur) */
+#scr-04 .stage{display:block;place-items:normal;padding:0;overflow:clip}
+#scr-04 .s04-track{height:320vh}
+#scr-04 .s04-frame{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:500px;background:#07070C}
+#scr-04 .s04-tunnel{--r:300px;--gap:260px;--stretch:1;--streak:0;position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+#scr-04 .s04-ring{position:absolute;left:0;top:0;transform-style:preserve-3d}
+#scr-04 .s04-tile{position:absolute;box-sizing:border-box;width:calc(var(--r) * .54);height:var(--gap);margin:calc(var(--gap) / -2) 0 0 calc(var(--r) * -.27);padding:10px;display:grid;align-content:end;opacity:var(--fog,1);border:1px solid #07070C;font:600 13px/1.2 Tektur,'Arial Narrow',sans-serif;font-stretch:75%;letter-spacing:.06em;text-transform:uppercase;overflow:hidden;transform:rotateZ(calc(var(--i) * 30deg)) translateY(calc(var(--r) * -1)) rotateX(90deg) scaleY(var(--stretch))}
+#scr-04 .s04-tile::after{content:"";position:absolute;inset:0;opacity:var(--streak);background:repeating-linear-gradient(90deg,#FFFFFF 0 1px,transparent 1px 9px)}
+#scr-04 .s04-tile:nth-child(3n+1){background:#F2A541;color:#07070C}
+#scr-04 .s04-tile:nth-child(3n+2){background:#1C1C2E;color:#4FD1C5}
+#scr-04 .s04-tile:nth-child(3n){background:#4FD1C5;color:#07070C}
+#scr-04 .s04-tile b{font-size:28px;font-stretch:100%}
+#scr-04 .s04-centre{position:absolute;left:50%;top:50%;width:min(380px,80%);transform:translate(-50%,-50%);margin:0;padding:14px 16px;background:#07070C;color:#FFFFFF;text-align:center;font:400 clamp(22px,4vw,32px)/1.2 Tektur,'Arial Narrow',sans-serif;border:2px solid #F2A541}
+#scr-04 .s04-centre span{display:block;margin-top:6px;font:13px/1.4 ui-monospace,monospace;color:#F2A541}
+#scr-04 .s04-cap{position:absolute;left:12px;right:12px;bottom:12px;margin:0 auto;width:fit-content;padding:6px 8px;background:#07070C;color:#FFFFFF;font:12px/1.5 ui-monospace,monospace}
+@media (max-width:599px){#scr-04 .s04-tunnel{--r:180px;--gap:200px}}
+@media (prefers-reduced-motion:reduce){#scr-04 .s04-track{height:auto}#scr-04 .s04-frame{position:relative;height:560px}}
+/* scr-05 Line to full screen (Italiana) */
+#scr-05 .stage{display:block;place-items:normal;padding:0;overflow:clip}
+#scr-05 .s05-track{height:260vh}
+#scr-05 .s05-frame{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#scr-05 .s05-cover{position:absolute;inset:0;display:grid;place-items:center;padding:16px}
+#scr-05 .s05-brand{position:absolute;top:16px;left:16px;right:16px;margin:0;font:13px/1.5 ui-monospace,monospace;letter-spacing:.06em}
+#scr-05 .s05-words{display:flex;gap:min(18vw,200px);margin:0;font:400 clamp(44px,11vw,140px)/1 Italiana,Didot,Georgia,serif}
+#scr-05 .s05-words span{display:block;will-change:transform}
+#scr-05 .s05-cap{position:absolute;left:16px;right:16px;bottom:12px;font:12px/1.5 ui-monospace,monospace}
+#scr-05 .s05-inside{position:absolute;inset:0;display:grid;align-content:center;justify-items:start;gap:14px;padding:48px max(24px,8vw);box-sizing:border-box;background:#5C0F14;color:#F7E7CE;clip-path:inset(18% 49.8% 18% 49.8%)}
+#scr-05 .s05-inside h3{margin:0;font:400 clamp(44px,9vw,120px)/1 Italiana,Didot,Georgia,serif}
+#scr-05 .s05-inside p{margin:0;max-width:52ch;font-size:18px}
+#scr-05 .s05-meta{font:13px/1.5 ui-monospace,monospace!important}
+@media (prefers-reduced-motion:reduce){#scr-05 .s05-track{height:auto}#scr-05 .s05-frame{position:static;height:auto}#scr-05 .s05-cover{position:relative;min-height:420px}#scr-05 .s05-inside{position:relative;clip-path:none!important;min-height:420px}}
+/* scr-06 Tilted cylinder (Gluten) */
+#scr-06 .stage{display:block;place-items:normal;padding:0;overflow:clip}
+#scr-06 .s06-track{height:300vh}
+#scr-06 .s06-frame{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;gap:10px;padding:16px;box-sizing:border-box;overflow:hidden}
+#scr-06 .s06-brand{margin:0;font:700 16px/1.4 Gluten,Georgia,serif;text-align:center}
+#scr-06 .s06-view{--r:260px;position:relative;align-self:stretch;width:100%;perspective:1100px;touch-action:pan-y;cursor:grab;display:grid;place-items:center}
+#scr-06 .s06-view:focus-visible{outline:3px solid #2A1606;outline-offset:4px}
+#scr-06 .s06-drum{position:relative;width:150px;height:200px;margin:0;padding:0;list-style:none;transform-style:preserve-3d;transform:rotateZ(-9deg) rotateX(-12deg)}
+#scr-06 .s06-card{position:absolute;inset:0;box-sizing:border-box;padding:14px;display:grid;align-content:space-between;background:#C8742B;color:#1E0F03;border:2px solid #2A1606;backface-visibility:hidden;transform:rotateY(calc(var(--i) * 36deg)) translateZ(var(--r))}
+#scr-06 .s06-card:nth-child(even){background:#F3C98B}
+#scr-06 .s06-card h3{margin:0;font:700 22px/1.1 Gluten,Georgia,serif}
+#scr-06 .s06-card p{margin:0;font-size:14px}
+#scr-06 .s06-price{font:700 24px/1 Gluten,Georgia,serif!important;font-variant-numeric:tabular-nums}
+#scr-06 .s06-now{margin:0;font:700 18px/1.4 Gluten,Georgia,serif;text-align:center}
+#scr-06 small{font:12px/1.5 ui-monospace,monospace;max-width:66ch;text-align:center}
+@media (prefers-reduced-motion:reduce){#scr-06 .s06-track{height:auto}#scr-06 .s06-frame{position:static;height:auto;padding:40px 16px}#scr-06 .s06-view{perspective:none;cursor:auto}#scr-06 .s06-drum{width:100%;height:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;transform:none!important}#scr-06 .s06-card{position:relative;min-height:150px;transform:none}#scr-06 .s06-now{display:none}}
+/* scr-07 Cursors build the page (Chivo Mono) */
+#scr-07 .stage{display:block;place-items:normal;padding:0;overflow:clip}
+#scr-07 .s07-track{height:300vh}
+#scr-07 .s07-frame{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:16px;box-sizing:border-box;overflow:hidden;font-family:'Chivo Mono',ui-monospace,monospace}
+#scr-07 .s07-brand,#scr-07 small{margin:0;font-size:12px;line-height:1.5}
+#scr-07 .s07-page{position:relative;align-self:center;justify-self:center;width:min(720px,100%);display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;box-sizing:border-box;background:#FFFFFF;border:2px solid #18301F}
+#scr-07 .s07-b{margin:0;padding:12px;background:#F4F8EF;border:1px solid #18301F;will-change:opacity,transform}
+#scr-07 .s07-b.is-building{outline:2px dashed #3B7A3F;outline-offset:2px}
+#scr-07 .s07-title{grid-column:1/-1;background:#18301F;color:#EAF2E3}
+#scr-07 .s07-title h3{margin:0;font:700 clamp(20px,3.4vw,30px)/1.2 'Chivo Mono',ui-monospace,monospace}
+#scr-07 .s07-title p{margin:6px 0 0;font-size:13px}
+#scr-07 .s07-bed h4{margin:0 0 4px;font-size:15px}
+#scr-07 .s07-bed p{margin:0;font-size:13px}
+#scr-07 .s07-wide{grid-column:1/-1;font-size:13px}
+#scr-07 .s07-cal{display:flex;justify-content:space-between;gap:4px;margin:0;padding:0;list-style:none}
+#scr-07 .s07-cal li{flex:1;text-align:center;padding:4px 0;background:#CFE3C4}
+#scr-07 .s07-cur{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity;z-index:2}
+#scr-07 .s07-cur svg{display:block;width:18px;height:22px}
+#scr-07 .s07-cur span{display:block;margin:-4px 0 0 14px;padding:1px 6px;color:#FFFFFF;font-size:12px;white-space:nowrap}
+@media (max-width:599px){#scr-07 .s07-b{padding:8px}#scr-07 .s07-bed p{font-size:12px}}
+@media (prefers-reduced-motion:reduce){#scr-07 .s07-track{height:auto}#scr-07 .s07-frame{position:static;height:auto;padding:40px 16px}#scr-07 .s07-cur{display:none}}
+/* scr-08 Elastic lag (League Gothic) */
+#scr-08 .s08{width:100%;max-width:900px}
+#scr-08 .s08-brand{margin:0 0 18px;font:400 clamp(30px,5vw,48px)/1 'League Gothic','Arial Narrow',sans-serif;letter-spacing:.02em;text-transform:uppercase}
+#scr-08 .s08-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0;padding:0;list-style:none}
+#scr-08 .s08-pk{min-height:170px;padding:14px;display:grid;align-content:space-between;color:#1C1C1C;will-change:transform}
+#scr-08 .s08-pk:nth-child(4n+1){background:#F2C14E}
+#scr-08 .s08-pk:nth-child(4n+2){background:#E9967A}
+#scr-08 .s08-pk:nth-child(4n+3){background:#9CC5A1}
+#scr-08 .s08-pk:nth-child(4n){background:#B9DDE0}
+#scr-08 .s08-pk h3{margin:0;font:400 clamp(26px,3.4vw,36px)/1 'League Gothic','Arial Narrow',sans-serif;text-transform:uppercase}
+#scr-08 .s08-pk p{margin:0;font:13px/1.4 ui-monospace,monospace}
+#scr-08 small{display:block;margin-top:18px;font:12px/1.5 ui-monospace,monospace}
+@media (max-width:599px){#scr-08 .s08-grid{grid-template-columns:repeat(2,1fr);gap:10px}#scr-08 .s08-pk{min-height:150px;padding:10px}}
+/* scr-09 Speed bends the type (Mona Sans) */
+#scr-09 .s09{width:100%;max-width:980px}
+#scr-09 .s09-brand{margin:0 0 18px;font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.08em}
+#scr-09 .s09-head{margin:0;font-family:'Mona Sans','Arial Narrow',sans-serif;font-weight:900;font-size:clamp(36px,8.6vw,104px);line-height:.95;font-stretch:75%;transform-origin:0 100%;will-change:transform}
+#scr-09 .s09-head span{display:block;white-space:nowrap}
+#scr-09 .s09-sub{margin:18px 0 0;max-width:46ch;font:500 18px/1.5 'Mona Sans',system-ui,sans-serif;color:#FFFFFF}
+#scr-09 small{display:block;margin-top:18px;font:12px/1.5 ui-monospace,monospace;color:#FFFFFF}
+/* scr-10 Sundial shadows (Castoro) */
+#scr-10 .stage{display:block;place-items:normal;padding:0;overflow:clip}
+#scr-10 .s10-track{height:260vh}
+#scr-10 .s10-frame{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;padding:16px;box-sizing:border-box;overflow:hidden}
+#scr-10 .s10-sheet{width:min(820px,100%)}
+#scr-10 .s10-brand{margin:0 0 18px;font:14px/1.4 Castoro,Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+#scr-10 .s10-head{margin:0 0 28px;max-width:20ch;font:400 clamp(32px,5.6vw,64px)/1.1 Castoro,Georgia,serif;text-wrap:balance}
+#scr-10 .s10-blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+#scr-10 .s10-b{padding:16px;background:#F7F5F0;border-top:3px solid #6E1F2B}
+#scr-10 .s10-b h4{margin:0 0 6px;font:italic 400 22px/1.2 Castoro,Georgia,serif}
+#scr-10 .s10-b p{margin:0;font-size:15px;font-variant-numeric:tabular-nums}
+#scr-10 .s10-dial{display:flex;align-items:center;gap:12px;margin:28px 0 8px;font:13px ui-monospace,monospace}
+#scr-10 .s10-line{position:relative;flex:1;height:1px;background:#23262B}
+#scr-10 .s10-sun{position:absolute;top:-6px;left:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#6E1F2B}
+#scr-10 small{display:block;font:12px/1.5 ui-monospace,monospace}
+@media (max-width:599px){#scr-10 .s10-blocks{grid-template-columns:1fr;gap:12px}#scr-10 .s10-b{padding:10px 12px}#scr-10 .s10-head{margin-bottom:18px}}
+@media (prefers-reduced-motion:reduce){#scr-10 .s10-track{height:auto}#scr-10 .s10-frame{position:static;height:auto;padding:48px 16px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<h1>Scroll</h1>
+<p>Specimens to re-cut, never to ship as they are: change the copy, colours and type to the product's own. Each one is something scrolling does to the page: it tilts, pinches, turns, flies, opens, builds or casts shadows. Nothing here takes over the wheel; the page always scrolls normally. Roll one with <code>python3 scripts/roll.py --library scroll</code>.</p>
+<ul class="index"><li><a href="#scr-01">scr-01 Page tilts into a floor</a></li><li><a href="#scr-02">scr-02 Genie pinch</a></li><li><a href="#scr-03">scr-03 Turn the object, swap the label</a></li><li><a href="#scr-04">scr-04 Tunnel to warp speed</a></li><li><a href="#scr-05">scr-05 Line to full screen</a></li><li><a href="#scr-06">scr-06 Tilted cylinder</a></li><li><a href="#scr-07">scr-07 Cursors build the page</a></li><li><a href="#scr-08">scr-08 Elastic lag</a></li><li><a href="#scr-09">scr-09 Speed bends the type</a></li><li><a href="#scr-10">scr-10 Sundial shadows</a></li></ul>
+
+<article class="spec" id="scr-01" data-name="Page tilts into a floor">
+<header><h2><code>scr-01</code> Page tilts into a floor</h2><p><b>Use it when:</b> a programme, agenda or long index should feel like ground you travel over. <b>Change:</b> the sections, the tilt angle, the floor and sky colours.</p></header>
+<div class="stage" style="background:#0E2A22;color:#F2EEDC">
+  <div class="s01-track">
+    <div class="s01-frame">
+      <p class="s01-brand">FIELDWORK 2027 · a sample conference for soil scientists</p>
+      <div class="s01-page">
+        <section class="s01-sec"><p class="s01-n">Day 1 · 08:30</p><h3>Arrive</h3><p>Registration in the seed hall. Coffee, badges and a printed map of the trial plots.</p></section>
+        <section class="s01-sec"><p class="s01-n">Day 1 · 10:00</p><h3>Dig</h3><p>Three soil profiles cut open and read layer by layer, by the people who dug them.</p></section>
+        <section class="s01-sec"><p class="s01-n">Day 2 · 09:00</p><h3>Measure</h3><p>Infiltration rings, penetrometers and a race to drain a bucket through a metre of clay.</p></section>
+        <section class="s01-sec"><p class="s01-n">Day 2 · 14:00</p><h3>Argue</h3><p>The panel on cover crops. Bring evidence; the chair has a bell.</p></section>
+        <section class="s01-sec"><p class="s01-n">Day 3 · 09:30</p><h3>Plant</h3><p>Every delegate sows one plot. We send you a photograph of it in June.</p></section>
+        <section class="s01-sec"><p class="s01-n">Day 3 · 16:00</p><h3>Leave</h3><p>Coaches to the station. Boots stay at the door. All times on this page are samples.</p></section>
+      </div>
+      <small class="s01-cap">Scroll: the programme lies back into a floor and you fly over it; it stands up again at the last day. Michroma · OFL · fallback Arial Black.</small>
+    </div>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="scr-02" data-name="Genie pinch">
+<header><h2><code>scr-02</code> Genie pinch</h2><p><b>Use it when:</b> a long list of items should feel physical and a little playful. <b>Change:</b> the cards, the pinch depth, the spring.</p></header>
+<div class="stage" style="background:#D9D3C5;color:#1D1A14">
+  <div class="s02">
+    <p class="s02-brand">Lost property, platform 4 · a sample office, sample items</p>
+    <ol class="s02-list">
+      <li class="s02-card"><p class="s02-tag">No. 0412</p><h3>One green umbrella</h3><p>Found on the 08:12, folded, the handle wound with blue tape.</p></li>
+      <li class="s02-card"><p class="s02-tag">No. 0413</p><h3>A left glove, brown leather</h3><p>Lined with rabbit fur. The right hand has not been found.</p></li>
+      <li class="s02-card"><p class="s02-tag">No. 0414</p><h3>A cello case, empty</h3><p>Under the clock on platform 4. Whoever has the cello, please call.</p></li>
+      <li class="s02-card"><p class="s02-tag">No. 0415</p><h3>A field guide to mosses</h3><p>Fourteen days overdue. Returned to its library on Friday.</p></li>
+      <li class="s02-card"><p class="s02-tag">No. 0416</p><h3>A birthday cake, mostly intact</h3><p>Kept for a day in the staff fridge. Not kept any longer.</p></li>
+      <li class="s02-card"><p class="s02-tag">No. 0417</p><h3>Three keys on a wooden duck</h3><p>Claim them by describing the duck.</p></li>
+    </ol>
+    <small>Scroll fast and the cards pinch toward their leading edge, like a window sucked into a dock; stop and they spring back flat. Caprasimo · OFL · fallback Georgia.</small>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="scr-03" data-name="Turn the object, swap the label">
+<header><h2><code>scr-03</code> Turn the object, swap the label</h2><p><b>Use it when:</b> one product comes in several versions (flavours, editions, sizes). <b>Change:</b> the object's faces, the labels, the number of turns.</p></header>
+<div class="stage" style="background:#F1E3D3;color:#2A1A14">
+  <div class="s03-track">
+    <div class="s03-frame">
+      <p class="s03-brand">Harrow Hill Tea · a sample tea merchant, sample blends</p>
+      <div class="s03-scene" aria-hidden="true">
+        <div class="s03-box">
+          <div class="s03-face s03-front"><span class="s03-house">Harrow Hill</span><b class="s03-label">Breakfast</b><span class="s03-note">250 g · loose leaf</span></div>
+          <div class="s03-face s03-back"><span class="s03-house">Harrow Hill</span><b class="s03-label">Smoke</b><span class="s03-note">250 g · loose leaf</span></div>
+          <div class="s03-face s03-left"><span class="s03-side">Harrow Hill</span></div>
+          <div class="s03-face s03-right"><span class="s03-side">Loose leaf</span></div>
+          <div class="s03-face s03-top"></div>
+        </div>
+      </div>
+      <p class="s03-now">Blend <span>1</span> of 5: <b>Breakfast</b></p>
+      <ul class="s03-all sr">
+        <li>Breakfast: malty, takes milk</li><li>Smoke: pine-smoked black tea</li><li>Meadow: green tea with nettle</li><li>Ember: roasted barley, no tea at all</li><li>Night: chamomile and oat, no caffeine</li>
+      </ul>
+      <small>Scroll turns the carton twice. Each label changes while its face is turned away, so you never see the swap. Limelight · OFL · fallback Georgia.</small>
+    </div>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="scr-04" data-name="Tunnel to warp speed">
+<header><h2><code>scr-04</code> Tunnel to warp speed</h2><p><b>Use it when:</b> a big archive or schedule should feel like a place you fly through. <b>Change:</b> what the panels show, the ring count, how far speed stretches them.</p></header>
+<div class="stage" style="background:#07070C;color:#FFFFFF">
+  <div class="s04-track">
+    <div class="s04-frame">
+      <div class="s04-tunnel" aria-hidden="true"></div>
+      <p class="s04-centre">Night Signal<span>a sample radio station · six shows from 23:00 to 05:00 (sample schedule)</span></p>
+      <ul class="sr"><li>23:00 Slow Air</li><li>00:00 Night Freight</li><li>01:00 Pylons</li><li>02:00 The Long Wave</li><li>03:00 Fog Report</li><li>04:00 Dawn Chorus</li></ul>
+      <small class="s04-cap">Scroll flies you down the tunnel; scroll faster and the walls stretch into streaks. Tektur · OFL · fallback Arial Narrow.</small>
+    </div>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="scr-05" data-name="Line to full screen">
+<header><h2><code>scr-05</code> Line to full screen</h2><p><b>Use it when:</b> one section deserves an entrance: an opening, a launch, a reveal. <b>Change:</b> the two sections, the slot's start size, where it opens.</p></header>
+<div class="stage" style="background:#F5F1EA;color:#1B1B1B">
+  <div class="s05-track">
+    <div class="s05-frame">
+      <div class="s05-cover">
+        <p class="s05-brand">THE GLASSHOUSE PLAYERS · a sample theatre company</p>
+        <p class="s05-words"><span>Opening</span><span>night</span></p>
+        <small class="s05-cap">Scroll: a hairline between the words opens into the next section. Italiana · OFL · fallback Didot, then Georgia.</small>
+      </div>
+      <section class="s05-inside" aria-label="Weather Indoors">
+        <h3>Weather Indoors</h3>
+        <p>A play in two acts about a family that will not open the windows. Previews 4 to 6 March; opening night 7 March at 19:30.</p>
+        <p class="s05-meta">Running time 2 h 10 min with one interval · sample dates and times</p>
+      </section>
+    </div>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="scr-06" data-name="Tilted cylinder">
+<header><h2><code>scr-06</code> Tilted cylinder</h2><p><b>Use it when:</b> a set of 8 to 12 things of equal weight (a menu, a range, a team). <b>Change:</b> the cards, the tilt, the drum radius.</p></header>
+<div class="stage" style="background:#FFF4E0;color:#2A1606">
+  <div class="s06-track">
+    <div class="s06-frame">
+      <p class="s06-brand">Crumb &amp; Kiln · a sample bakery, sample loaves and prices</p>
+      <div class="s06-view" tabindex="0" role="region" aria-roledescription="carousel" aria-label="This week's loaves. Left and right arrow keys turn the drum.">
+        <ol class="s06-drum">
+          <li class="s06-card" style="--i:0"><h3>Rye sourdough</h3><p>70% rye, caraway</p><p class="s06-price">£4.20</p></li>
+          <li class="s06-card" style="--i:1"><h3>Country white</h3><p>48-hour ferment</p><p class="s06-price">£3.80</p></li>
+          <li class="s06-card" style="--i:2"><h3>Seeded spelt</h3><p>Sunflower, flax, pumpkin</p><p class="s06-price">£4.60</p></li>
+          <li class="s06-card" style="--i:3"><h3>Fig and walnut</h3><p>Half a fig a slice</p><p class="s06-price">£5.10</p></li>
+          <li class="s06-card" style="--i:4"><h3>Olive fougasse</h3><p>Torn, not sliced</p><p class="s06-price">£3.40</p></li>
+          <li class="s06-card" style="--i:5"><h3>Black treacle</h3><p>Dense, keeps a week</p><p class="s06-price">£3.90</p></li>
+          <li class="s06-card" style="--i:6"><h3>Potato buns</h3><p>Four to a bag</p><p class="s06-price">£2.80</p></li>
+          <li class="s06-card" style="--i:7"><h3>Barley loaf</h3><p>Malted, soft crust</p><p class="s06-price">£4.00</p></li>
+          <li class="s06-card" style="--i:8"><h3>Cheddar twist</h3><p>Baked at 07:00</p><p class="s06-price">£3.20</p></li>
+          <li class="s06-card" style="--i:9"><h3>Malted brown</h3><p>The everyday one</p><p class="s06-price">£3.60</p></li>
+        </ol>
+      </div>
+      <p class="s06-now" aria-live="polite">Front: Rye sourdough, £4.20</p>
+      <small>Scroll, drag sideways, or focus the drum and use the arrow keys to turn it. Gluten · OFL · fallback Georgia.</small>
+    </div>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="scr-07" data-name="Cursors build the page">
+<header><h2><code>scr-07</code> Cursors build the page</h2><p><b>Use it when:</b> a collaborative or multiplayer tool should show people making the thing together. <b>Change:</b> the blocks, the names (invented, labelled as samples), the cursor colours.</p></header>
+<div class="stage" style="background:#EAF2E3;color:#18301F">
+  <div class="s07-track">
+    <div class="s07-frame">
+      <p class="s07-brand">FERROW · a sample tool for planning allotment beds. The collaborators below are invented samples.</p>
+      <div class="s07-page">
+        <div class="s07-b s07-title"><h3>Plan four beds. Rotate them every spring.</h3><p>Shared plot 14 · four people editing</p></div>
+        <div class="s07-b s07-bed"><h4>Bed 1 · potatoes</h4><p>Earth up in May.</p></div>
+        <div class="s07-b s07-bed"><h4>Bed 2 · beans and peas</h4><p>Fix nitrogen for next year.</p></div>
+        <div class="s07-b s07-bed"><h4>Bed 3 · brassicas</h4><p>Net against pigeons.</p></div>
+        <div class="s07-b s07-bed"><h4>Bed 4 · roots</h4><p>No manure this year.</p></div>
+        <div class="s07-b s07-wide">Next spring every crop moves one bed clockwise.</div>
+        <div class="s07-b s07-wide"><ul class="s07-cal" aria-label="Sowing months"><li>Mar</li><li>Apr</li><li>May</li><li>Jun</li><li>Jul</li><li>Aug</li></ul></div>
+      </div>
+      <small>Scroll and a swarm of cursors builds the plan block by block; scroll back and they take it apart. Chivo Mono · OFL · fallback ui-monospace.</small>
+    </div>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="scr-08" data-name="Elastic lag">
+<header><h2><code>scr-08</code> Elastic lag</h2><p><b>Use it when:</b> a catalogue grid should feel loose and alive without moving anything on its own. <b>Change:</b> the items, the stiffness per column, the largest lag.</p></header>
+<div class="stage" style="background:#233127;color:#F3EBD8">
+  <div class="s08">
+    <p class="s08-brand">Marsh &amp; Furrow · a sample seed catalogue</p>
+    <ol class="s08-grid">
+      <li class="s08-pk"><p>No. 01</p><h3>Scarlet runner bean</h3><p>Sow May</p></li>
+      <li class="s08-pk"><p>No. 02</p><h3>Purple sprouting broccoli</h3><p>Sow April</p></li>
+      <li class="s08-pk"><p>No. 03</p><h3>Cavolo nero</h3><p>Sow April</p></li>
+      <li class="s08-pk"><p>No. 04</p><h3>Beetroot, Chioggia</h3><p>Sow March to July</p></li>
+      <li class="s08-pk"><p>No. 05</p><h3>Parsnip, Tender</h3><p>Sow March</p></li>
+      <li class="s08-pk"><p>No. 06</p><h3>Sweet pea, Matucana</h3><p>Sow October</p></li>
+      <li class="s08-pk"><p>No. 07</p><h3>Borlotti bean</h3><p>Sow May</p></li>
+      <li class="s08-pk"><p>No. 08</p><h3>Rocket</h3><p>Sow March to September</p></li>
+      <li class="s08-pk"><p>No. 09</p><h3>Calendula</h3><p>Sow March</p></li>
+      <li class="s08-pk"><p>No. 10</p><h3>Shallot, Red Sun</h3><p>Plant February</p></li>
+      <li class="s08-pk"><p>No. 11</p><h3>Squash, Crown Prince</h3><p>Sow May</p></li>
+      <li class="s08-pk"><p>No. 12</p><h3>Leek, Musselburgh</h3><p>Sow March</p></li>
+    </ol>
+    <small>Each column hangs on a spring of its own: scroll and the grid stretches, stop and it settles. Sample varieties and months. League Gothic · OFL · fallback Arial Narrow.</small>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="scr-09" data-name="Speed bends the type">
+<header><h2><code>scr-09</code> Speed bends the type</h2><p><b>Use it when:</b> speed is the product (delivery, transport, sport). <b>Change:</b> the line, the width range, the lean.</p></header>
+<div class="stage" style="background:#141414;color:#FFE14D">
+  <div class="s09">
+    <p class="s09-brand">QUICKSTEP · a sample same-day courier</p>
+    <h3 class="s09-head"><span>Across the city</span><span>by four.</span></h3>
+    <p class="s09-sub">Book by noon and it arrives by 16:00, anywhere inside the ring road (sample terms).</p>
+    <small>Scroll speed widens the letters and leans them forward; stop and they spring back upright and narrow. Mona Sans, width axis 75 to 125 · OFL · fallback Arial Narrow, which keeps the lean but not the width.</small>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="scr-10" data-name="Sundial shadows">
+<header><h2><code>scr-10</code> Sundial shadows</h2><p><b>Use it when:</b> a quiet page (a firm, a bank, an archive) should mark time passing without moving its words. <b>Change:</b> the shadow colour and length, the sun's path.</p></header>
+<div class="stage" style="background:#ECE8DF;color:#23262B">
+  <div class="s10-track">
+    <div class="s10-frame">
+      <div class="s10-sheet">
+        <p class="s10-brand">Pell &amp; Marrow · solicitors · a sample firm</p>
+        <h3 class="s10-head">Every letter answered within two working days.</h3>
+        <div class="s10-blocks">
+          <section class="s10-b"><h4>Wills</h4><p>A single will for a fixed £420 (sample fee).</p></section>
+          <section class="s10-b"><h4>Property</h4><p>Conveyancing quoted in writing before we start.</p></section>
+          <section class="s10-b"><h4>Disputes</h4><p>A first meeting of 45 minutes at no charge (sample terms).</p></section>
+        </div>
+        <div class="s10-dial" aria-hidden="true"><span>Morning</span><span class="s10-line"><i class="s10-sun"></i></span><span>Evening</span></div>
+        <small>Scroll moves the sun across the page and every shadow swings round like a sundial's; the words never move. Castoro · OFL · fallback Georgia.</small>
+      </div>
+    </div>
+  </div>
+</div>
+</article>
+</main>
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// scr-01 Page tilts into a floor (Michroma)
+{
+  const root = document.getElementById('scr-01');
+  const track = root.querySelector('.s01-track'), frame = root.querySelector('.s01-frame'), page = root.querySelector('.s01-page');
+  const clamp = x => Math.min(1, Math.max(0, x)), ease = t => t * t * (3 - 2 * t);
+  // the tilt rises over the first fifth of the scroll and falls again over the last fifth
+  const tilt = p => 56 * ease(clamp(p / .2)) * (1 - ease(clamp((p - .82) / .18)));
+  console.assert(tilt(0) === 0 && tilt(1) === 0 && Math.abs(tilt(.5) - 56) < 1e-9, 'scr-01: flat at both ends, tilted between');
+  if (!reduce) {
+    let on = false, raf = 0;
+    const draw = () => {
+      raf = 0;
+      const r = track.getBoundingClientRect(), H = frame.offsetHeight, span = r.height - H, p = span > 0 ? clamp(-r.top / span) : 0;
+      const travel = p * Math.max(0, page.offsetHeight - H * .45), pivot = H * .62;
+      // the page turns about a line at 62% of the frame: above it recedes, below it comes toward you
+      page.style.transform = `translateY(${pivot}px) rotateX(${tilt(p)}deg) translateY(${H * .2 - pivot - travel}px)`;
+    };
+    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(draw); }, {passive: true});
+    addEventListener('resize', () => { if (on) draw(); });
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) draw(); }).observe(track);
+  }
+}
+// scr-02 Genie pinch (Caprasimo)
+{
+  const root = document.getElementById('scr-02'), cards = [...root.querySelectorAll('.s02-card')];
+  // a damped spring: k chases the target pinch, overshoots a little, then settles
+  const step = (s, target) => { s.v = (s.v + (target - s.k) * .18) * .72; s.k += s.v; };
+  { const s = {k: 1, v: 0}; for (let i = 0; i < 90; i++) step(s, 0); console.assert(Math.abs(s.k) < .01, 'scr-02: the spring settles flat'); }
+  // genie outline: an S-curve on both sides, a narrow neck at the leading edge flaring out to full width
+  const shape = (k, top) => {
+    const left = [], right = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10, u = top ? t : 1 - t, x = Math.max(0, k) * 44 * (1 - u * u * (3 - 2 * u));
+      left.push(`${x.toFixed(2)}% ${t * 100}%`); right.unshift(`${(100 - x).toFixed(2)}% ${t * 100}%`);
+    }
+    return `polygon(${left.concat(right).join(',')})`;
+  };
+  console.assert(shape(0, true) === shape(0, false), 'scr-02: no pinch at rest');
+  if (!reduce) {
+    const s = {k: 0, v: 0};
+    let on = false, raf = 0, lastY = scrollY, speed = 0, down = true;
+    const tick = () => {
+      const d = scrollY - lastY; lastY = scrollY;
+      if (d) down = d > 0;
+      speed = speed * .6 + Math.abs(d) * .4;
+      step(s, Math.min(.85, speed / 60));
+      const moving = speed > .05 || Math.abs(s.k) > .002 || Math.abs(s.v) > .002;
+      for (const c of cards) {
+        c.style.clipPath = moving ? shape(s.k, down) : '';
+        c.style.transform = moving ? `perspective(700px) rotateX(${(s.k * 16 * (down ? 1 : -1)).toFixed(2)}deg)` : '';
+      }
+      raf = on && moving ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(tick); }, {passive: true});
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; lastY = scrollY; }).observe(root.querySelector('.s02'));
+  }
+}
+// scr-03 Turn the object, swap the label (Limelight)
+{
+  const root = document.getElementById('scr-03');
+  const track = root.querySelector('.s03-track'), frame = root.querySelector('.s03-frame'), box = root.querySelector('.s03-box');
+  const [frontLabel, backLabel] = root.querySelectorAll('.s03-label'), now = root.querySelector('.s03-now');
+  const names = [...root.querySelectorAll('.s03-all li')].map(li => li.textContent.split(':')[0]);
+  const TURN = 180 * (names.length - 1); // one half turn per label: 720 degrees for five
+  // each face changes its label only while it faces away (front hidden from 90 to 270 degrees, back from 270 to 450)
+  const front = a => 2 * Math.floor((a + 90) / 360), back = a => Math.max(1, 2 * Math.floor((a - 90) / 360) + 1);
+  for (let a = 1; a <= TURN; a++) {
+    const c = Math.cos(a * Math.PI / 180);
+    if (front(a) !== front(a - 1)) console.assert(c <= 1e-9, 'scr-03: front label swaps only while hidden', a);
+    if (back(a) !== back(a - 1)) console.assert(c >= -1e-9, 'scr-03: back label swaps only while hidden', a);
+  }
+  console.assert(front(TURN) === names.length - 1, 'scr-03: the last label ends on the front');
+  if (!reduce) {
+    let on = false, raf = 0;
+    const draw = () => {
+      raf = 0;
+      const r = track.getBoundingClientRect(), span = r.height - frame.offsetHeight, p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      const a = p * TURN, shown = Math.round(a / 180);
+      box.style.transform = `rotateX(-14deg) rotateY(${-a}deg)`;
+      frontLabel.textContent = names[Math.min(front(a), names.length - 1)];
+      backLabel.textContent = names[Math.min(back(a), names.length - 1)];
+      now.innerHTML = `Blend <span>${shown + 1}</span> of ${names.length}: <b>${names[shown]}</b>`;
+    };
+    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(draw); }, {passive: true});
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) draw(); }).observe(track);
+  }
+}
+// scr-04 Tunnel to warp speed (Tektur)
+{
+  const root = document.getElementById('scr-04');
+  const track = root.querySelector('.s04-track'), frame = root.querySelector('.s04-frame'), tunnel = root.querySelector('.s04-tunnel');
+  const shows = ['23:00 Slow Air', '00:00 Night Freight', '01:00 Pylons', '02:00 The Long Wave', '03:00 Fog Report', '04:00 Dawn Chorus'];
+  const RINGS = 12, SIDES = 12, rings = [];
+  for (let k = 0; k < RINGS; k++) {
+    const ring = document.createElement('div');
+    ring.className = 's04-ring';
+    for (let i = 0; i < SIDES; i++) {
+      const t = document.createElement('div'), n = k * SIDES + i;
+      t.className = 's04-tile'; t.style.setProperty('--i', i);
+      t.innerHTML = i % 4 === 0 ? `<b>${String(n % 40 + 1).padStart(2, '0')}</b>` : shows[n % shows.length];
+      ring.append(t);
+    }
+    tunnel.append(ring); rings.push(ring);
+  }
+  // ring depth wraps: a ring that passes the camera goes back to the far end, so the tunnel never runs out
+  const depth = (k, cam, gap) => -((((k * gap - cam) % (RINGS * gap)) + RINGS * gap) % (RINGS * gap));
+  console.assert(depth(0, 0, 100) === 0 && depth(1, 0, 100) === -100 && depth(0, 50, 100) === -1150, 'scr-04: rings wrap');
+  const place = (cam, stretch) => {
+    const gap = parseFloat(getComputedStyle(tunnel).getPropertyValue('--gap'));
+    tunnel.style.setProperty('--stretch', stretch.toFixed(3));
+    tunnel.style.setProperty('--streak', Math.min(1, (stretch - 1) * 1.5).toFixed(3));
+    rings.forEach((ring, k) => {
+      // the nearest ring sits a third of a gap in front; stretched to 2.5 it still ends short of the camera (perspective 500px)
+      const z = depth(k, cam, gap) + gap * .3;
+      ring.style.transform = `translateZ(${z}px)`;
+      ring.style.setProperty('--fog', Math.min(1, 1 + z / (RINGS * gap)).toFixed(3));
+    });
+  };
+  if (reduce) place(0, 1);
+  else {
+    let on = false, raf = 0, lastCam = null, stretch = 1, v = 0;
+    const tick = () => {
+      const r = track.getBoundingClientRect(), span = r.height - frame.offsetHeight, p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      const cam = p * 6000, d = lastCam === null ? 0 : Math.abs(cam - lastCam); lastCam = cam;
+      v = (v + (1 + Math.min(1.5, d / 30) - stretch) * .2) * .7; stretch = Math.max(1, Math.min(2.5, stretch + v));
+      place(cam, stretch);
+      raf = on && (d > .1 || stretch > 1.002 || Math.abs(v) > .002) ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(tick); }, {passive: true});
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; lastCam = null; if (on && !raf) raf = requestAnimationFrame(tick); }).observe(track);
+  }
+}
+// scr-05 Line to full screen (Italiana)
+{
+  const root = document.getElementById('scr-05');
+  const track = root.querySelector('.s05-track'), frame = root.querySelector('.s05-frame'), inside = root.querySelector('.s05-inside');
+  const words = root.querySelectorAll('.s05-words span');
+  const clamp = x => Math.min(1, Math.max(0, x)), ease = t => t * t * (3 - 2 * t);
+  // a 0.4% slot, 64% tall, opens to the whole frame between 8% and 88% of the scroll
+  const inset = p => { const e = ease(clamp((p - .08) / .8)); return [18 * (1 - e), 49.8 * (1 - e)]; };
+  console.assert(inset(0)[1] === 49.8 && inset(1)[0] === 0 && inset(1)[1] === 0, 'scr-05: a line at the start, full at the end');
+  if (!reduce) {
+    let on = false, raf = 0;
+    const draw = () => {
+      raf = 0;
+      const r = track.getBoundingClientRect(), span = r.height - frame.offsetHeight, p = span > 0 ? clamp(-r.top / span) : 0;
+      const [v, h] = inset(p), push = (1 - h / 49.8) * 50;
+      inside.style.clipPath = `inset(${v}% ${h}% ${v}% ${h}%)`;
+      words[0].style.transform = `translateX(${-push}vw)`;
+      words[1].style.transform = `translateX(${push}vw)`;
+    };
+    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(draw); }, {passive: true});
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) draw(); }).observe(track);
+  }
+}
+// scr-06 Tilted cylinder (Gluten)
+{
+  const root = document.getElementById('scr-06');
+  const track = root.querySelector('.s06-track'), frame = root.querySelector('.s06-frame'), view = root.querySelector('.s06-view');
+  const drum = root.querySelector('.s06-drum'), cards = [...drum.children], now = root.querySelector('.s06-now');
+  const N = cards.length, STEP = 360 / N;
+  const front = a => ((Math.round(a / STEP) % N) + N) % N;
+  console.assert(front(0) === 0 && front(STEP) === 1 && front(-STEP) === N - 1 && front(359) === 0, 'scr-06: front card');
+  const say = i => `Front: ${cards[i].querySelector('h3').textContent}, ${cards[i].querySelector('.s06-price').textContent}`;
+  if (!reduce) {
+    let on = false, raf = 0, offset = 0, shown = 0, drag = null;
+    const draw = () => {
+      raf = 0;
+      const r = track.getBoundingClientRect(), span = r.height - frame.offsetHeight, p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      const a = p * 360 + offset;
+      drum.style.transform = `rotateZ(-9deg) rotateX(-12deg) rotateY(${-a}deg)`;
+      const i = front(a);
+      if (i !== shown) { shown = i; now.textContent = say(i); }
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    addEventListener('scroll', () => { if (on) ask(); }, {passive: true});
+    view.addEventListener('keydown', e => {
+      const d = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+      if (!d) return;
+      e.preventDefault(); offset += d * STEP; ask();
+    });
+    view.addEventListener('pointerdown', e => { drag = e.clientX; view.setPointerCapture(e.pointerId); });
+    view.addEventListener('pointermove', e => { if (drag === null) return; offset -= (e.clientX - drag) * .35; drag = e.clientX; ask(); });
+    const drop = () => { if (drag === null) return; drag = null; offset = Math.round(offset / STEP) * STEP; ask(); };
+    view.addEventListener('pointerup', drop); view.addEventListener('pointercancel', drop);
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) draw(); }).observe(track);
+  }
+}
+// scr-07 Cursors build the page (Chivo Mono)
+{
+  const root = document.getElementById('scr-07');
+  const track = root.querySelector('.s07-track'), frame = root.querySelector('.s07-frame'), page = root.querySelector('.s07-page');
+  const blocks = [...page.querySelectorAll('.s07-b')], n = blocks.length;
+  const people = [['Ines', '#B3261E'], ['Tomás', '#1F5FA8'], ['Wen', '#7A3E9D'], ['Kofi', '#0F6B4F'], ['Maud', '#8A4B08']];
+  const clamp = x => Math.min(1, Math.max(0, x)), ease = t => t * t * (3 - 2 * t);
+  // each block has a window of the scroll; windows overlap so several cursors fly at once
+  const W = .8 / n, local = (p, i) => clamp((p - .05 - i * W) / (W * 1.8));
+  const built = (p, i) => clamp((local(p, i) - .45) / .45);
+  console.assert(blocks.every((_, i) => built(0, i) === 0 && built(1, i) === 1), 'scr-07: nothing built at the start, everything at the end');
+  if (!reduce) {
+    const curs = blocks.map((_, i) => {
+      const [name, colour] = people[i % people.length], c = document.createElement('div');
+      c.className = 's07-cur'; c.setAttribute('aria-hidden', 'true');
+      c.innerHTML = `<svg viewBox="0 0 18 22"><path d="M1 1v17l5-4 3 7 3-1-3-7h7z" fill="${colour}" stroke="#FFFFFF" stroke-width="1.5"/></svg><span style="background:${colour}">${name} · sample</span>`;
+      page.append(c); return c;
+    });
+    let on = false, raf = 0;
+    const draw = () => {
+      raf = 0;
+      const r = track.getBoundingClientRect(), span = r.height - frame.offsetHeight, p = span > 0 ? clamp(-r.top / span) : 0;
+      const w = page.clientWidth, h = page.clientHeight;
+      blocks.forEach((b, i) => {
+        const u = local(p, i), f = ease(clamp(u / .55)), k = built(p, i);
+        b.style.opacity = k; b.style.transform = `translateY(${(1 - k) * 14}px) scale(${.96 + .04 * k})`;
+        b.classList.toggle('is-building', k > 0 && k < 1);
+        // home is a point off the page edge; the cursor flies to the block's corner and stays perched there
+        const ang = i * 2.4, hx = w / 2 + Math.cos(ang) * w * .75, hy = h / 2 + Math.sin(ang) * h * .9;
+        const tx = b.offsetLeft + b.offsetWidth * .7, ty = b.offsetTop + b.offsetHeight * .55;
+        curs[i].style.transform = `translate(${hx + (tx - hx) * f}px,${hy + (ty - hy) * f}px)`;
+        curs[i].style.opacity = clamp(u * 6);
+      });
+    };
+    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(draw); }, {passive: true});
+    addEventListener('resize', () => { if (on) draw(); });
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) draw(); }).observe(track);
+  }
+}
+// scr-08 Elastic lag (League Gothic)
+{
+  const root = document.getElementById('scr-08'), packs = [...root.querySelectorAll('.s08-pk')];
+  const STIFF = [.2, .11, .06]; // one spring per column, stiffest on the left
+  const step = (s, k) => { s.v = (s.v - s.o * k) * .74; s.o += s.v; };
+  console.assert(STIFF.every(k => { const s = {o: 100, v: 0}; for (let i = 0; i < 300; i++) step(s, k); return Math.abs(s.o) < .5; }), 'scr-08: every column settles');
+  if (!reduce) {
+    const state = packs.map(() => ({o: 0, v: 0}));
+    let on = false, raf = 0, lastY = scrollY, cols = [];
+    const measure = () => { cols = packs.map(p => Math.round(p.offsetLeft / (p.offsetWidth + 1))); };
+    const tick = () => {
+      const d = scrollY - lastY; lastY = scrollY;
+      let busy = false;
+      state.forEach((s, i) => {
+        s.o = Math.max(-140, Math.min(140, s.o + d)); // lag behind the scroll, then catch up
+        step(s, STIFF[cols[i] % STIFF.length]);
+        busy = busy || Math.abs(s.o) > .3 || Math.abs(s.v) > .3;
+        packs[i].style.transform = busy || s.o ? `translateY(${s.o.toFixed(1)}px)` : '';
+      });
+      if (!busy) packs.forEach((p, i) => { state[i].o = state[i].v = 0; p.style.transform = ''; });
+      raf = on && (busy || d) ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(tick); }, {passive: true});
+    addEventListener('resize', measure);
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; lastY = scrollY; measure(); }).observe(root.querySelector('.s08'));
+  }
+}
+// scr-09 Speed bends the type (Mona Sans)
+{
+  const root = document.getElementById('scr-09'), head = root.querySelector('.s09-head');
+  const step = (s, target) => { s.v = (s.v + (target - s.k) * .16) * .7; s.k += s.v; };
+  { const s = {k: 1, v: 0}; for (let i = 0; i < 90; i++) step(s, 0); console.assert(Math.abs(s.k) < .01, 'scr-09: the type springs back'); }
+  if (!reduce) {
+    const s = {k: 0, v: 0};
+    let on = false, raf = 0, lastY = scrollY, speed = 0, sign = 1;
+    const tick = () => {
+      const d = scrollY - lastY; lastY = scrollY;
+      if (d) sign = d > 0 ? 1 : -1;
+      speed = speed * .6 + Math.abs(d) * .4;
+      step(s, Math.min(1, speed / 50));
+      const k = Math.max(-.2, s.k), moving = speed > .05 || Math.abs(s.k) > .002 || Math.abs(s.v) > .002;
+      // width 75 at rest, up to 125 at speed; the lean follows the scroll direction
+      head.style.fontStretch = moving ? `${Math.max(75, Math.min(125, 75 + 50 * k)).toFixed(1)}%` : '';
+      head.style.transform = moving ? `skewX(${(-14 * k * sign).toFixed(2)}deg)` : '';
+      raf = on && moving ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(tick); }, {passive: true});
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; lastY = scrollY; }).observe(root.querySelector('.s09'));
+  }
+}
+// scr-10 Sundial shadows (Castoro)
+{
+  const root = document.getElementById('scr-10');
+  const track = root.querySelector('.s10-track'), frame = root.querySelector('.s10-frame'), sun = root.querySelector('.s10-sun');
+  const head = root.querySelector('.s10-head'), blocks = [...root.querySelectorAll('.s10-b')];
+  const angle = p => -70 + 140 * p; // the sun's hour angle, east to west
+  // a low sun casts a long shadow, a high one a short one; it always falls away from the sun
+  const cast = deg => { const a = deg * Math.PI / 180, len = 4 + 26 * Math.abs(Math.sin(a)); return [-Math.sin(a) * len, len * .35 + 2]; };
+  console.assert(angle(0) === -70 && angle(1) === 70 && Math.abs(cast(40)[0] + cast(-40)[0]) < 1e-9 && cast(40)[1] === cast(-40)[1], 'scr-10: the shadow mirrors at noon');
+  const layers = (dx, dy, n, alpha) => Array.from({length: n}, (_, i) => { const t = (i + 1) / n; return `${(dx * t).toFixed(1)}px ${(dy * t).toFixed(1)}px 0 rgba(35,38,43,${alpha})`; }).join(',');
+  const draw = p => {
+    const [dx, dy] = cast(angle(p));
+    head.style.textShadow = layers(dx, dy, 18, .035);
+    const box = layers(dx * 1.6, dy * 1.6, 12, .03);
+    blocks.forEach(b => { b.style.boxShadow = box; });
+    sun.style.left = `${p * 100}%`;
+  };
+  if (reduce) draw(.25);
+  else {
+    let on = false, raf = 0;
+    const frameDraw = () => {
+      raf = 0;
+      const r = track.getBoundingClientRect(), span = r.height - frame.offsetHeight;
+      draw(span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0);
+    };
+    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(frameDraw); }, {passive: true});
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) frameDraw(); }).observe(track);
+  }
+}
+</script>
+</body>
+</html>

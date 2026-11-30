@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driftwood · the deck</title>
+<meta name="description" content="Driftwood is an open-source command-line tool for database migrations: drift plan, drift apply, drift undo. Postgres, MySQL and SQLite. Free under the MIT licence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Doto:ROND,wght@0..100,100..900&display=swap" rel="stylesheet">
+<style>
+/* An 80-column punch card deck, read the way a reader feeds it: from the bottom card up.
+   Colours: ground (seen through the holes), card stock, printing ink, and one signal for what just changed. */
+:root{
+  --ground:#2A1230; --card:#D7EBD2; --ink:#17432A; --sig:#E8452C;
+  --u:8px;
+  --s1:9px; --s2:13.5px; --s3:20px; --s4:30px; --s5:67.5px;   /* one scale, ratio 1.5 */
+  --dot:'Doto','Courier New',monospace;
+  --cond:'Barlow Condensed','Arial Narrow','Helvetica Neue',sans-serif;
+  --nav:156px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--ground);color:var(--card);font:500 var(--s3)/1.35 var(--cond);overflow:hidden}
+h1,h2,p,ol,dl,dd{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sig);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* The hopper: one full-size scroll box, column-reversed so it opens at the bottom card */
+.hopper{position:fixed;top:0;bottom:0;left:var(--nav);right:0;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column-reverse;align-items:center;padding:calc(var(--u)*6) calc(var(--u)*5) 0;scrollbar-color:var(--card) var(--ground)}
+.hopper:focus-visible{outline-offset:-6px}
+.lip{flex:0 0 auto;width:min(1120px,100%);margin-top:calc(var(--u)*-1);padding:calc(var(--u)*1.5) 0 calc(var(--u)*3);border-top:6px solid var(--card);
+  font:600 var(--s2)/1.2 var(--cond);letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;gap:var(--u);position:relative;z-index:200}
+
+/* A card */
+.card{flex:0 0 auto;width:min(1080px,100%);container-type:inline-size;position:relative;margin-bottom:-28px;translate:var(--jx,0) 0;rotate:var(--jr,0deg)}
+.lip+.card{margin-bottom:0}
+.card:nth-child(4n+1){--jx:-9px;--jr:-.35deg}
+.card:nth-child(4n+2){--jx:7px;--jr:.25deg}
+.card:nth-child(4n+3){--jx:-3px;--jr:.45deg}
+.card:nth-child(4n){--jx:11px;--jr:-.2deg}
+.face{--col:1.18cqw;--row:2.85cqw;min-height:calc(100cqw / 2.269);background:var(--card);color:var(--ink);
+  display:grid;grid-template-columns:calc(24 * var(--col)) minmax(0,1fr) calc(8 * var(--col));
+  padding:calc(var(--u)*1) calc(1.6 * var(--col)) calc(var(--u)*5);
+  clip-path:polygon(calc(2.6 * var(--col)) 0,100% 0,100% 100%,0 100%,0 calc(2.6 * var(--col)))}
+
+/* Punched fields: interpreted line, rows 12 and 11, digits 0 to 9, column numbers */
+.field{display:grid;grid-template-columns:repeat(var(--n),var(--col));grid-auto-rows:var(--row);align-content:start;font:700 var(--s1)/1 var(--cond);font-variant-numeric:tabular-nums}
+.field i{position:relative;display:grid;place-items:center;font-style:normal;color:rgba(23,67,42,.62)}
+.field .ip{font:800 var(--s1)/1 var(--dot);color:var(--ink);font-variation-settings:'ROND' 100}
+.field .cn{font-size:var(--s1);font-weight:600;letter-spacing:-.04em;align-items:start;color:rgba(23,67,42,.62)}
+.field .h{color:transparent}
+.field .h::after{content:"";position:absolute;inset:25% 18.5%;background:var(--ground);border-radius:1px}
+.field .new::after{background:var(--sig)}
+.fcap{grid-column:1/-1;font:600 var(--s1)/1.2 var(--cond);letter-spacing:.12em;text-transform:uppercase;padding-top:2px}
+.code{--n:24}
+.seq{--n:8}
+
+/* The body field: preprinted rules either side, the card's words between them */
+.body{border-left:1px solid var(--ink);border-right:1px solid var(--ink);margin-top:var(--row);padding:var(--u) calc(var(--u)*3) 0;display:grid;gap:calc(var(--u)*1.5);align-content:start}
+.fh{font:700 var(--s2)/1.2 var(--cond);letter-spacing:.14em;text-transform:uppercase}
+h1{font:900 var(--s5)/.95 var(--dot);font-variation-settings:'ROND' 100;letter-spacing:.02em;text-wrap:balance}
+h2{font:900 var(--s4)/1.05 var(--dot);font-variation-settings:'ROND' 100;text-wrap:balance}
+.body p{max-width:58ch;text-wrap:pretty}
+.op{font:600 var(--s2)/1.35 var(--cond);letter-spacing:.06em;text-transform:uppercase;border-top:1px solid var(--ink);padding-top:var(--u)}
+.go{display:flex;flex-wrap:wrap;gap:var(--u) calc(var(--u)*2);align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 calc(var(--u)*2);background:var(--ink);color:var(--card);font:700 var(--s3)/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border:0;cursor:pointer}
+.btn:hover{background:var(--ground)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--card)}
+
+/* The keypunch */
+.punch{display:grid;gap:var(--u)}
+.punch label{font:700 var(--s2)/1.2 var(--cond);letter-spacing:.1em;text-transform:uppercase}
+.punch input{font:800 var(--s3)/1 var(--dot);font-variation-settings:'ROND' 100;letter-spacing:.12em;text-transform:uppercase;min-height:48px;width:100%;max-width:24ch;padding:0 var(--u);
+  background:transparent;color:var(--ink);border:0;border-bottom:2px solid var(--ink)}
+.punch input:focus-visible{outline-offset:2px}
+.keys{display:flex;flex-wrap:wrap;gap:var(--u)}
+.keys .btn{font-size:var(--s2);min-height:44px}
+.said{font:600 var(--s2)/1.3 var(--cond);letter-spacing:.06em;text-transform:uppercase;min-height:1.3em}
+
+/* Billing record fields */
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+.rec>div{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:calc(var(--u)*.75) var(--u)}
+.rec dt{font:700 var(--s1)/1.2 var(--cond);letter-spacing:.14em;text-transform:uppercase}
+.rec dd{font:900 var(--s4)/1.1 var(--dot);font-variation-settings:'ROND' 100;font-variant-numeric:tabular-nums}
+.rec input{font:900 var(--s4)/1.1 var(--dot);font-variation-settings:'ROND' 100;width:4ch;min-height:44px;padding:0;background:transparent;color:var(--ink);border:0;border-bottom:2px dashed var(--ink)}
+
+/* The deck's edge: each card's sequence number is a link */
+.edge{position:fixed;left:0;top:0;bottom:0;width:var(--nav);padding:calc(var(--u)*2) var(--u) calc(var(--u)*2) calc(var(--u)*2);display:flex;flex-direction:column;justify-content:flex-end;gap:var(--u)}
+.edge p{font:600 var(--s2)/1.25 var(--cond);letter-spacing:.12em;text-transform:uppercase}
+.edge ol{list-style:none;padding:0;display:flex;flex-direction:column-reverse;gap:4px}
+.edge a{display:grid;grid-template-columns:auto 1fr;gap:var(--u);align-items:center;min-height:40px;padding:0 var(--u);text-decoration:none;font:600 var(--s3)/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;
+  border-top:4px solid var(--card);background:rgba(215,235,210,.08)}
+.edge a b{font-weight:700;font-variant-numeric:tabular-nums}
+.edge a span{font-size:var(--s2);letter-spacing:.1em}
+.edge a[aria-current]{background:var(--card);color:var(--ink);border-top-color:var(--sig)}
+
+@media (max-width:759px){
+  :root{--nav:46px}
+  .hopper{padding:calc(var(--u)*4) calc(var(--u)*1.5) 0}
+  .face{--col:calc(100cqw / 35);--row:15px;grid-template-columns:calc(24 * var(--col)) 1fr calc(8 * var(--col));grid-template-rows:auto auto;min-height:0;
+    padding:calc(var(--u)*1) var(--col) calc(var(--u)*6)}
+  .body{grid-column:1/-1;grid-row:2;border-left:0;border-right:0;border-top:1px solid var(--ink);margin-top:var(--u);padding:calc(var(--u)*1.5) var(--u) 0}
+  .seq{grid-column:3;grid-row:1}
+  :root{--s5:44px;--s4:26px}
+  .edge{padding:var(--u) 4px;gap:4px}
+  .edge p{display:none}
+  .edge ol{flex:1;gap:3px}
+  .edge li{flex:1;display:flex}
+  .edge a{flex:1;writing-mode:vertical-rl;grid-template-columns:none;grid-auto-flow:row;justify-content:center;padding:var(--u) 0;min-height:0;font-size:var(--s2);border-top:0;border-right:3px solid var(--card)}
+  .edge a span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .edge a[aria-current]{border-right-color:var(--sig)}
+  .lip{font-size:var(--s1)}
+}
+@media (prefers-reduced-motion:reduce){.hopper{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="edge" aria-label="The deck, by sequence number">
+  <p>The deck · read from the bottom</p>
+  <ol>
+    <li><a href="#c010"><b>0010</b> <span>Start</span></a></li>
+    <li><a href="#c020"><b>0020</b> <span>Plan</span></a></li>
+    <li><a href="#c030"><b>0030</b> <span>Apply</span></a></li>
+    <li><a href="#c040"><b>0040</b> <span>Undo</span></a></li>
+    <li><a href="#c050"><b>0050</b> <span>Databases</span></a></li>
+    <li><a href="#c060"><b>0060</b> <span>Licence</span></a></li>
+    <li><a href="#c070"><b>0070</b> <span>Cloud</span></a></li>
+    <li><a href="#c080"><b>0080</b> <span>Team</span></a></li>
+    <li><a href="#c090"><b>0090</b> <span>Get it</span></a></li>
+  </ol>
+</nav>
+
+<main class="hopper" id="hopper" tabindex="0" aria-label="The deck: the first card is at the bottom, read upward">
+  <div class="lip" aria-hidden="true"><span>Hopper · 9-edge first, face down</span><span>Read upward ↑</span></div>
+
+  <section class="card" id="c010" data-seq="DRFT0010" aria-labelledby="h010">
+    <div class="face">
+      <div class="field code" id="punched" aria-hidden="true"></div>
+      <div class="body">
+        <p class="fh">Job card · <a href="#c020">this deck reads from the bottom up ↑</a></p>
+        <h1 id="h010">Driftwood</h1>
+        <p>Database migrations from the command line, for anyone who looks after a Postgres, MySQL or SQLite database. Free and open source under the MIT licence.</p>
+        <form class="punch" id="punch" onsubmit="return false">
+          <label for="line">Keypunch: type a line and it punches into columns 1 to 24</label>
+          <input id="line" maxlength="24" value="DRIFT PLAN" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-describedby="said">
+          <div class="keys" role="group" aria-label="Punch a command">
+            <button class="btn ghost" type="button" data-line="DRIFT PLAN">drift plan</button>
+            <button class="btn ghost" type="button" data-line="DRIFT APPLY">drift apply</button>
+            <button class="btn ghost" type="button" data-line="DRIFT UNDO">drift undo</button>
+          </div>
+          <p class="said" id="said" aria-live="polite"></p>
+        </form>
+        <p class="go"><a class="btn" href="#c090">Get the CLI</a></p>
+      </div>
+      <div class="field seq" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="card" id="c020" data-punch="DRIFT PLAN" data-seq="DRFT0020" aria-labelledby="h020">
+    <div class="face">
+      <div class="field code" aria-hidden="true"></div>
+      <div class="body">
+        <p class="fh">One command per card</p>
+        <h2 id="h020">drift plan</h2>
+        <p>Plan the migration.</p>
+        <p class="op">Operator: run drift plan. Read the plan before the next card.</p>
+      </div>
+      <div class="field seq" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="card" id="c030" data-punch="DRIFT APPLY" data-seq="DRFT0030" aria-labelledby="h030">
+    <div class="face">
+      <div class="field code" aria-hidden="true"></div>
+      <div class="body">
+        <p class="fh">The next card up</p>
+        <h2 id="h030">drift apply</h2>
+        <p>Apply the migration.</p>
+        <p class="op">Operator: run drift apply.</p>
+      </div>
+      <div class="field seq" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="card" id="c040" data-punch="DRIFT UNDO" data-seq="DRFT0040" aria-labelledby="h040">
+    <div class="face">
+      <div class="field code" aria-hidden="true"></div>
+      <div class="body">
+        <p class="fh">When you need it</p>
+        <h2 id="h040">drift undo</h2>
+        <p>Changed your mind? Undo the migration.</p>
+        <p class="op">Operator: to take a change back, run drift undo.</p>
+      </div>
+      <div class="field seq" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="card" id="c050" data-punch="POSTGRES MYSQL SQLITE" data-seq="DRFT0050" aria-labelledby="h050">
+    <div class="face">
+      <div class="field code" aria-hidden="true"></div>
+      <div class="body">
+        <p class="fh">Databases</p>
+        <h2 id="h050">Postgres, MySQL, SQLite</h2>
+        <p>Driftwood supports all three.</p>
+        <p class="op">Operator: any of the three.</p>
+      </div>
+      <div class="field seq" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="card" id="c060" data-punch="MIT LICENCE  FREE" data-seq="DRFT0060" aria-labelledby="h060">
+    <div class="face">
+      <div class="field code" aria-hidden="true"></div>
+      <div class="body">
+        <p class="fh">Licence</p>
+        <h2 id="h060">Free and open source</h2>
+        <p>The command-line tool is MIT licensed: use it, change it, share it.</p>
+        <p class="op">Operator: no charge for the tool.</p>
+      </div>
+      <div class="field seq" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="card" id="c070" data-punch="CLOUD FREE 3 PROJECTS" data-seq="DRFT0070" aria-labelledby="h070">
+    <div class="face">
+      <div class="field code" aria-hidden="true"></div>
+      <div class="body">
+        <p class="fh">Billing record · Driftwood Cloud</p>
+        <h2 id="h070">Free for 3 projects</h2>
+        <dl class="rec">
+          <div><dt>Plan</dt><dd>Free</dd></div>
+          <div><dt>Projects</dt><dd>3</dd></div>
+          <div><dt>A month</dt><dd>$0</dd></div>
+        </dl>
+      </div>
+      <div class="field seq" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="card" id="c080" data-punch="TEAM $20 PER SEAT MONTH" data-seq="DRFT0080" aria-labelledby="h080">
+    <div class="face">
+      <div class="field code" aria-hidden="true"></div>
+      <div class="body">
+        <p class="fh">Billing record · Driftwood Cloud</p>
+        <h2 id="h080">Team: $20 per seat, a month</h2>
+        <dl class="rec">
+          <div><dt>Plan</dt><dd>Team</dd></div>
+          <div><dt><label for="seats">Seats</label></dt><dd><input id="seats" type="number" inputmode="numeric" min="1" max="500" value="5" aria-describedby="eg"></dd></div>
+          <div><dt>Per seat</dt><dd>$20</dd></div>
+          <div><dt>A month</dt><dd><output id="total" for="seats" aria-live="polite">$100</output></dd></div>
+        </dl>
+        <p class="op" id="eg">Illustrative: seats × $20. Five seats come to $100 a month.</p>
+      </div>
+      <div class="field seq" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="card" id="c090" data-punch="GET DRIFTWOOD" data-seq="DRFT0090" aria-labelledby="h090">
+    <div class="face">
+      <div class="field code" aria-hidden="true"></div>
+      <div class="body">
+        <p class="fh">End of deck</p>
+        <h2 id="h090">Get Driftwood</h2>
+        <p>The command-line tool is free and open source under the MIT licence. Driftwood Cloud is free for three projects; Team is $20 per seat, a month.</p>
+        <p class="go"><a class="btn" href="#download">Get the CLI</a> <a class="btn ghost" href="#cloud">Start on Driftwood Cloud, free</a></p>
+        <p class="op">Operator: end of deck. <a href="#c010">Back to the first card ↓</a></p>
+      </div>
+      <div class="field seq" aria-hidden="true"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const ROWS = ['12', '11', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+  // Hollerith card code, as an 029 keypunch punches it: zone rows 12, 11 and 0 over digit rows 1 to 9.
+  const CODE = {' ': []};
+  for (let d = 0; d <= 9; d++) CODE[d] = [String(d)];
+  [...'ABCDEFGHI'].forEach((c, i) => CODE[c] = ['12', String(i + 1)]);
+  [...'JKLMNOPQR'].forEach((c, i) => CODE[c] = ['11', String(i + 1)]);
+  [...'STUVWXYZ'].forEach((c, i) => CODE[c] = ['0', String(i + 2)]);
+  Object.assign(CODE, {'&': ['12'], '-': ['11'], '/': ['0', '1'], '.': ['12', '3', '8'], '<': ['12', '4', '8'], '(': ['12', '5', '8'],
+    '+': ['12', '6', '8'], '|': ['12', '7', '8'], '!': ['11', '2', '8'], '$': ['11', '3', '8'], '*': ['11', '4', '8'], ')': ['11', '5', '8'],
+    ';': ['11', '6', '8'], ',': ['0', '3', '8'], '%': ['0', '4', '8'], '_': ['0', '5', '8'], '>': ['0', '6', '8'], '?': ['0', '7', '8'],
+    ':': ['2', '8'], '#': ['3', '8'], '@': ['4', '8'], "'": ['5', '8'], '=': ['6', '8'], '"': ['7', '8']});
+  const key = rows => [...rows].sort((a, b) => ROWS.indexOf(a) - ROWS.indexOf(b)).join('-');
+  const DECODE = Object.fromEntries(Object.entries(CODE).map(([c, r]) => [key(r), c]));
+  const encode = s => [...s].map(c => CODE[c] || null);
+  const decode = cols => cols.map(r => r ? DECODE[key(r)] : '?').join('');
+
+  // Self-check: every code is unique and reads back, and the money adds up.
+  const seats = n => n * 20;
+  console.assert(Object.keys(DECODE).length === Object.keys(CODE).length, 'card code: no two characters share holes');
+  for (const s of ['DRIFT PLAN', 'DRIFT APPLY', 'DRIFT UNDO', 'TEAM $20 PER SEAT MONTH', 'DRFT0080', Object.keys(CODE).join('')])
+    console.assert(decode(encode(s)) === s, 'card code round trip: ' + s);
+  console.assert(key(CODE.A) === '12-1' && key(CODE.J) === '11-1' && key(CODE.S) === '0-2' && key(CODE['$']) === '11-3-8', 'card code: zone punches');
+  console.assert(seats(5) === 100 && seats(1) === 20, 'price: seats × $20');
+
+  // Draw a field: interpreted line, twelve punch rows, column numbers, caption.
+  const field = (el, from, n, text, caption) => {
+    const cells = [];
+    for (let c = 0; c < n; c++) cells.push(`<i class="ip" data-c="${c}">${({'<': '&lt;', '&': '&amp;', ' ': ''})[text[c]] ?? text[c] ?? ''}</i>`);
+    for (const r of ROWS) for (let c = 0; c < n; c++) {
+      const on = text[c] && (CODE[text[c]] || []).includes(r);
+      cells.push(`<i class="${on ? 'h' : ''}" data-c="${c}" data-r="${r}">${/^\d$/.test(r) ? r : ''}</i>`);
+    }
+    for (let c = 0; c < n; c++) cells.push(`<i class="cn">${from + c}</i>`);
+    el.innerHTML = cells.join('') + `<span class="fcap">${caption}</span>`;
+  };
+  for (const card of $$('.card')) {
+    const code = $('.code', card), seq = $('.seq', card);
+    if (card.dataset.punch) field(code, 1, 24, card.dataset.punch.padEnd(24), 'Columns 1–24 · statement');
+    field(seq, 73, 8, card.dataset.seq, 'Seq. 73–80');
+  }
+  // Lower cards lie on top, so each card's top edge (its printed line) stays in view.
+  $$('.card').forEach((c, i) => c.style.zIndex = 100 - i);
+
+  // The keypunch: changed columns punch one after another, left to right.
+  const line = $('#line'), said = $('#said'), punched = $('#punched');
+  let shown = ''.padEnd(24), queue = null;
+  field(punched, 1, 24, shown, 'Columns 1–24 · your line · form DW-80');
+  const clean = v => {
+    const up = v.toUpperCase().slice(0, 24), bad = [...up].filter(c => !CODE[c]);
+    return {text: [...up].map(c => CODE[c] ? c : ' ').join(''), bad};
+  };
+  const setCol = (c, ch) => {
+    $(`.ip[data-c="${c}"]`, punched).textContent = ch === ' ' ? '' : ch;
+    for (const r of ROWS) {
+      const cell = $(`[data-r="${r}"][data-c="${c}"]`, punched), on = (CODE[ch] || []).includes(r);
+      cell.classList.toggle('h', on);
+      cell.classList.toggle('new', on && !reduce);
+    }
+  };
+  const punch = v => {
+    const {text, bad} = clean(v), target = text.padEnd(24);
+    clearInterval(queue);
+    $$('.new', punched).forEach(x => x.classList.remove('new'));
+    const todo = [...target].map((ch, c) => ch !== shown[c] ? c : -1).filter(c => c >= 0);
+    const done = () => {
+      $$('.new', punched).forEach(x => x.classList.remove('new'));
+      const used = text.trimEnd().length;
+      said.textContent = used ? `Punched “${text.trimEnd()}” in columns 1 to ${used}.` + (bad.length ? ` No card code for ${[...new Set(bad)].join(' ')}: left blank.` : '') : 'Card is blank. Type a line to punch it.';
+    };
+    if (reduce || !todo.length) { todo.forEach(c => setCol(c, target[c])); shown = target; done(); return; }
+    let i = 0;
+    queue = setInterval(() => {
+      $$('.new', punched).forEach(x => x.classList.remove('new'));
+      const c = todo[i++];
+      setCol(c, target[c]);
+      shown = shown.slice(0, c) + target[c] + shown.slice(c + 1);
+      if (i >= todo.length) { clearInterval(queue); setTimeout(done, 90); }
+    }, 45);
+  };
+  line.addEventListener('input', () => punch(line.value));
+  $$('[data-line]').forEach(b => b.addEventListener('click', () => { line.value = b.dataset.line; punch(line.value); }));
+  punch(line.value);
+
+  // Team record: seats × $20.
+  const seatIn = $('#seats'), total = $('#total');
+  const bill = () => { const n = Math.max(1, Math.min(500, Math.round(+seatIn.value) || 1)); total.textContent = '$' + seats(n); return n; };
+  seatIn.addEventListener('input', bill);
+  seatIn.addEventListener('change', () => { seatIn.value = bill(); });
+
+  // The edge marks the card most in view.
+  const hopper = $('#hopper'), links = $$('.edge a');
+  const seen = new Map();
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => seen.set(e.target.id, e.intersectionRatio));
+    const best = [...seen].sort((a, b) => b[1] - a[1])[0];
+    if (best) links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + best[0]));
+  }, {root: hopper, threshold: [0, .25, .5, .75, 1]});
+  $$('.card').forEach(c => io.observe(c));
+
+  // In-page links move the hopper, not the page.
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#c"]'), card = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!card) return;
+    e.preventDefault();
+    history.replaceState(null, '', '#' + card.id);
+    card.scrollIntoView({block: 'end', behavior: reduce ? 'auto' : 'smooth'});
+    card.querySelector('h1,h2').setAttribute('tabindex', '-1');
+    card.querySelector('h1,h2').focus({preventScroll: true});
+  });
+  // Keys scroll the hopper even before it has focus. Up reads on; Home is the first card, at the bottom.
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || (document.activeElement !== document.body && document.activeElement !== document.documentElement)) return;
+    const page = hopper.clientHeight * .85, by = {ArrowUp: -60, ArrowDown: 60, PageUp: -page, PageDown: page, ' ': e.shiftKey ? page : -page}[e.key];
+    if (by !== undefined) { e.preventDefault(); hopper.scrollBy({top: by, behavior: reduce ? 'auto' : 'smooth'}); }
+    if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); hopper.scrollTo({top: e.key === 'Home' ? 0 : -hopper.scrollHeight, behavior: reduce ? 'auto' : 'smooth'}); }
+  });
+  const start = location.hash && document.getElementById(location.hash.slice(1));
+  if (start && start.classList.contains('card')) start.scrollIntoView({block: 'end'});
+}
+</script>
+</body>
+</html>

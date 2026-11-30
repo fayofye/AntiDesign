@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driftwood · The Driftwood Collection</title>
+<meta name="description" content="Driftwood is an open-source command-line tool for database migrations: drift plan, drift apply, drift undo. Postgres, MySQL and SQLite. Free under the MIT licence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Type: Comic Neue against Times, set the strange way round: Comic Neue for every display line, Times for the reading.
+   Four colours, one job each: ground, ink, label paper. No signal colour; wrong answers are struck through. */
+:root{
+  --y:#FFD400; --k:#111111; --w:#FFFFFF;
+  --u:8px;
+  --s1:14px; --s2:18px; --s3:26px; --s4:44px; /* the fifth size is the exhibit numbers, fitted to their block */
+  --comic:'Comic Neue','Comic Sans MS','Chalkboard SE',cursive;
+  --times:'Times New Roman',Times,serif;
+  --hazard:repeating-linear-gradient(-45deg,var(--k) 0 14px,var(--y) 14px 28px);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--y);color:var(--k);font:400 var(--s2)/1.4 var(--times)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.defs{position:absolute}
+a{color:inherit}
+h1,h2,p{margin:0}
+h1,h2{text-wrap:balance}
+p{text-wrap:pretty}
+:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+
+/* tex-05, re-cut: the line lives on its own aria-hidden layer and wobbles; the text stays crisp */
+.wb{position:relative}
+.wb::before{content:"";position:absolute;inset:0;border:3px solid var(--k);border-radius:14px 5px 12px 6px;filter:url(#wob);pointer-events:none}
+
+/* The one screen. Without JS everything stacks and the page scrolls normally. */
+.screen{display:grid;gap:calc(var(--u)*2);padding:calc(var(--u)*2);min-height:100svh;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:minmax(320px,1fr) auto;
+  grid-template-areas:"board board" "label tuner"}
+.js body{overflow:hidden}
+.js .screen{height:100svh;grid-template-rows:minmax(0,1fr) clamp(250px,38svh,330px)}
+
+/* Title wall, pinned to the board */
+.title{grid-area:board;z-index:3;align-self:start;justify-self:start;margin:calc(var(--u)*5);width:min(430px,40%);
+  background:var(--w);padding:calc(var(--u)*3);rotate:-1.5deg;display:grid;gap:var(--u)}
+.title::after,.tag::after{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--k)}
+.kick{font:700 var(--s1)/1.3 var(--times);letter-spacing:.04em;text-transform:uppercase}
+h1{font:700 var(--s4)/1 var(--comic)}
+.title-go{display:flex;flex-wrap:wrap;gap:0 calc(var(--u)*3);align-items:center}
+.title-go>a{font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.btn{font:700 var(--s2)/1 var(--times);color:var(--k);background:var(--y);border:0;min-height:44px;padding:0 calc(var(--u)*2);display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--k);color:var(--y)}
+.link{justify-self:start;text-align:left;font:700 var(--s1)/1.3 var(--times);background:none;border:0;padding:var(--u) 0;color:var(--k);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+
+/* The board: a treemap of the product's own numbers. 20 + 3 + 3 + 3 + 0 = 29 units. */
+.board{grid-area:board;position:relative;padding:14px;background:var(--hazard);display:grid;min-height:0;
+  grid-template-columns:20fr 9fr}
+.col{display:grid;grid-template-rows:1fr 1fr 1fr;min-height:0}
+.ex{position:relative;container-type:size;display:block;min-height:0;background:var(--y);color:var(--k);text-decoration:none;overflow:visible}
+.ex.on{background:var(--k);color:var(--y)}
+.ex.on::before{border-color:var(--y)}
+.ex:focus-visible{outline-offset:-10px;outline-color:currentColor}
+.num{position:absolute;right:6%;bottom:2%;font:700 min(78cqh,52cqw)/1 var(--comic);}
+.ex-team .num{font-size:min(70cqh,26cqw);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tag{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*2);max-width:62%;background:var(--w);color:var(--k);font:700 var(--s1)/1.25 var(--times);padding:var(--u) calc(var(--u)*1.5);rotate:-2deg}
+.ex:nth-child(even) .tag{rotate:1.5deg}
+.ex-team .tag{top:calc(var(--u)*3);right:calc(var(--u)*3);left:auto;max-width:30%}
+/* Exhibit 3 is worth $0, so it has no area: it is a straight hairline among wobbly ones */
+.zero{position:absolute;top:14px;bottom:14px;left:calc(14px + (100% - 28px) * 20 / 29);width:0;border-left:2px dashed var(--k);z-index:2;text-decoration:none;color:var(--k)}
+.zero .tag{left:10px;right:auto;top:auto;bottom:calc(var(--u)*2);max-width:none;width:max-content;rotate:-3deg}
+.zero.on .tag{background:var(--k);color:var(--y)}
+.zero:focus-visible{outline:none}
+.zero:focus-visible .tag{outline:3px solid var(--k);outline-offset:3px}
+
+/* Wall labels: the current channel swaps in place */
+.labels{grid-area:label;min-height:0;overflow:auto;padding:var(--u) var(--u) var(--u) 0;scrollbar-color:var(--k) var(--y)}
+.ch{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:calc(var(--u)*2) calc(var(--u)*4);align-content:start;padding-bottom:calc(var(--u)*3)}
+.js .ch:not(.on){display:none}
+.ch>.kick{grid-column:1/-1}
+.q{display:grid;gap:calc(var(--u)*2);align-content:start}
+h2{font:700 var(--s3)/1.15 var(--comic)}
+.opts{display:flex;flex-wrap:wrap;gap:calc(var(--u)*2)}
+.opt{font:700 var(--s3)/1 var(--comic);font-variant-numeric:tabular-nums;min-width:88px;min-height:52px;padding:0 calc(var(--u)*2);background:var(--w);color:var(--k);border:0;cursor:pointer}
+.opt:hover:not(:disabled){background:var(--k);color:var(--y)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--k);color:var(--y)}
+.opt.wrong{text-decoration:line-through 3px}
+.verdict{font:700 var(--s2)/1.3 var(--times);min-height:1.3em}
+.wall{background:var(--w);padding:calc(var(--u)*2) calc(var(--u)*3);display:grid;gap:var(--u);align-content:start;max-width:52ch}
+.wall{position:relative}
+.js .wall[data-locked]>*{visibility:hidden}
+.js .wall[data-locked]::after{content:"Label covered until you answer";position:absolute;inset:0;display:grid;place-items:center;font:italic 700 var(--s1)/1.3 var(--times);border:2px dashed var(--k);margin:var(--u)}
+.lt{font:italic 400 var(--s3)/1.15 var(--times)}
+.lm{font:700 var(--s1)/1.3 var(--times)}
+.lc{font:400 var(--s1)/1.35 var(--times);border-top:2px solid var(--k);padding-top:var(--u)}
+
+/* The café menu */
+.menu{margin:0;display:grid;gap:var(--u);align-content:start}
+.course{font:700 var(--s1)/1 var(--times);text-transform:uppercase;letter-spacing:.08em;margin:var(--u) 0 calc(var(--u)*-1)}
+.dish{margin:0;display:grid;grid-template-columns:1fr auto;gap:0 calc(var(--u)*2);align-items:baseline}
+.dish dt{font:italic 400 var(--s3)/1.1 var(--times)}
+.dish dd{margin:0;font:700 var(--s3)/1.1 var(--comic);font-variant-numeric:tabular-nums}
+.dish .desc{grid-column:1/-1;font:400 var(--s1)/1.35 var(--times)}
+.seats{display:flex;align-items:center;gap:var(--u);flex-wrap:wrap}
+.seats label{font:700 var(--s2)/1.2 var(--times)}
+.seats input{width:4.5ch;font:700 var(--s3)/1 var(--comic);font-variant-numeric:tabular-nums;text-align:center;min-height:48px;border:0;background:var(--y);color:var(--k)}
+.step{font:700 var(--s3)/1 var(--comic);width:48px;min-height:48px;border:0;background:var(--k);color:var(--y);cursor:pointer}
+.total{font:700 var(--s4)/1 var(--comic);font-variant-numeric:tabular-nums}
+
+/* The tuner: channel numbers you flip through */
+.tuner{grid-area:tuner;display:grid;grid-template-columns:repeat(4,48px);gap:var(--u);align-content:start;background:var(--k);color:var(--y);padding:calc(var(--u)*2)}
+.tv{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;font:700 var(--s1)/1 var(--times);text-transform:uppercase;letter-spacing:.08em}
+.tv b{font:700 var(--s4)/1 var(--comic);letter-spacing:0;font-variant-numeric:tabular-nums}
+.flip{grid-column:span 2;font:700 var(--s2)/1 var(--times);min-height:48px;background:var(--y);color:var(--k);border:0;cursor:pointer}
+.chs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,48px);gap:var(--u);margin:0;padding:0;list-style:none}
+.chs a{display:grid;place-items:center;height:48px;font:700 var(--s3)/1 var(--comic);color:var(--y);text-decoration:none;border:2px solid var(--y)}
+.chs a[aria-current]{background:var(--y);color:var(--k)}
+.tuner :focus-visible{outline-color:var(--w)}
+.chn{grid-column:1/-1;font:400 var(--s1)/1.3 var(--times);min-height:2.6em}
+
+@media (max-width:759px){
+  .screen{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "board" "label" "tuner";gap:var(--u);padding:var(--u)}
+  .js .screen{grid-template-rows:auto minmax(150px,26svh) minmax(0,1fr) auto}
+  .screen{grid-template-rows:auto minmax(260px,auto) auto auto}
+  .title{grid-area:title;margin:var(--u) 0 0;width:auto;rotate:0deg;padding:calc(var(--u)*2);gap:4px}
+  .title .intro{font-size:var(--s1)}
+  .title-go{margin-top:0}
+  .board{padding:10px}
+  .zero{top:10px;bottom:10px;left:calc(10px + (100% - 20px) * 20 / 29)}
+  .tag{left:var(--u);top:var(--u);padding:4px var(--u);max-width:86%}
+  .ex-team .tag{left:var(--u);right:auto;top:var(--u);max-width:70%}
+  .col .no{display:none}
+  .col .num{font-size:min(60cqh,40cqw)}
+  .zero .tag{left:auto;right:10px;bottom:auto;top:40%}
+  .ch{grid-template-columns:minmax(0,1fr)}
+  .tuner{grid-template-columns:auto auto 1fr;align-items:center;padding:var(--u)}
+  .tv{grid-column:auto;gap:var(--u)}
+  .flip{grid-column:auto;padding:0 var(--u)}
+  .chs{grid-column:1/-1;grid-template-columns:repeat(7,1fr)}
+  .chs a{height:44px}
+  .chn{display:none}
+  .long{display:none}
+  .js .screen:not([data-ch="1"]) .title :is(.lm,.intro,.lc,.title-go){display:none}
+  .js .screen:not([data-ch="1"]) .title{padding:var(--u) calc(var(--u)*2)}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>document.documentElement.classList.add('js')</script>
+
+<div class="screen">
+  <header class="title wb">
+    <h1>Driftwood</h1>
+    <p class="lm">Open-source command-line tool for database migrations · MIT licence · free</p>
+    <p class="intro">For anyone who looks after a Postgres, MySQL or SQLite database. Guess the five numbers on the board: each block is drawn to its number's size.</p>
+    <p class="lc">The Driftwood Collection</p>
+    <p class="title-go"><a href="#ch-7">Get the CLI: channel 7</a><button class="link" type="button" id="all">Skip the quiz<span class="long">, show every number</span></button></p>
+  </header>
+
+  <div class="board" role="group" aria-label="The board: five exhibits, each block drawn to the size of its number">
+    <a class="ex ex-team wb" href="#ch-5" data-ex="5">
+      <span class="tag wb"><span class="long">Exhibit </span>5 · Team<span class="long"> on Driftwood Cloud</span>, per seat a month</span>
+      <span class="num" aria-hidden="true">$<span class="val">?</span></span>
+      <span class="sr val-sr">not yet revealed</span>
+    </a>
+    <div class="col">
+      <a class="ex wb" href="#ch-1" data-ex="1"><span class="tag wb"><span class="no"><span class="long">Exhibit </span>1 · </span>Commands</span><span class="num" aria-hidden="true"><span class="val">?</span></span><span class="sr val-sr">not yet revealed</span></a>
+      <a class="ex wb" href="#ch-2" data-ex="2"><span class="tag wb"><span class="no"><span class="long">Exhibit </span>2 · </span>Databases</span><span class="num" aria-hidden="true"><span class="val">?</span></span><span class="sr val-sr">not yet revealed</span></a>
+      <a class="ex wb" href="#ch-4" data-ex="4"><span class="tag wb"><span class="no"><span class="long">Exhibit </span>4 · </span>Free<span class="long"> Cloud</span> projects</span><span class="num" aria-hidden="true"><span class="val">?</span></span><span class="sr val-sr">not yet revealed</span></a>
+    </div>
+    <a class="zero" href="#ch-3" data-ex="3"><span class="tag wb"><span class="long">Exhibit </span>3 · <span class="z">the seam</span></span><span class="sr val-sr">not yet revealed</span></a>
+  </div>
+
+  <main class="labels" id="labels">
+    <section class="ch" id="ch-1" data-ex="1" aria-labelledby="q1">
+      <p class="kick">Channel 1 · Exhibit 1</p>
+      <div class="q">
+        <h2 id="q1">How many commands does Driftwood have?</h2>
+        <div class="opts" role="group" aria-label="Your answer"><button class="opt" type="button" data-a="3">3</button><button class="opt" type="button" data-a="12">12</button><button class="opt" type="button" data-a="40">40</button></div>
+        <button class="link skip" type="button">Show the answer</button>
+        <p class="verdict" role="status"></p>
+      </div>
+      <div class="wall" data-locked>
+        <p class="lt">drift plan, drift apply, drift undo</p>
+        <p class="lm">Three commands, typed at a prompt</p>
+        <p>Plan a migration, apply it, and undo it.</p>
+        <p class="lc">Collection of Driftwood. Free and open source, MIT licence.</p>
+      </div>
+    </section>
+
+    <section class="ch" id="ch-2" data-ex="2" aria-labelledby="q2">
+      <p class="kick">Channel 2 · Exhibit 2</p>
+      <div class="q">
+        <h2 id="q2">How many databases does Driftwood support?</h2>
+        <div class="opts" role="group" aria-label="Your answer"><button class="opt" type="button" data-a="1">1</button><button class="opt" type="button" data-a="3">3</button><button class="opt" type="button" data-a="9">9</button></div>
+        <button class="link skip" type="button">Show the answer</button>
+        <p class="verdict" role="status"></p>
+      </div>
+      <div class="wall" data-locked>
+        <p class="lt">Postgres, MySQL, SQLite</p>
+        <p class="lm">Three databases, shown together</p>
+        <p>Driftwood supports all three.</p>
+        <p class="lc">Collection of Driftwood.</p>
+      </div>
+    </section>
+
+    <section class="ch" id="ch-3" data-ex="3" aria-labelledby="q3">
+      <p class="kick">Channel 3 · Exhibit 3</p>
+      <div class="q">
+        <h2 id="q3">What does the command-line tool cost?</h2>
+        <div class="opts" role="group" aria-label="Your answer"><button class="opt" type="button" data-a="0">$0</button><button class="opt" type="button" data-a="9">$9</button><button class="opt" type="button" data-a="49">$49</button></div>
+        <button class="link skip" type="button">Show the answer</button>
+        <p class="verdict" role="status"></p>
+      </div>
+      <div class="wall" data-locked>
+        <p class="lt">The command-line tool</p>
+        <p class="lm">$0 · free and open source · MIT licence</p>
+        <p>Use it, change it and share it. Drawn to scale, a $0 exhibit has no area, so Exhibit 3 is the seam its tag hangs on.</p>
+        <p class="lc">Collection of Driftwood.</p>
+      </div>
+    </section>
+
+    <section class="ch" id="ch-4" data-ex="4" aria-labelledby="q4">
+      <p class="kick">Channel 4 · Exhibit 4</p>
+      <div class="q">
+        <h2 id="q4">How many projects are free on Driftwood Cloud?</h2>
+        <div class="opts" role="group" aria-label="Your answer"><button class="opt" type="button" data-a="1">1</button><button class="opt" type="button" data-a="3">3</button><button class="opt" type="button" data-a="10">10</button></div>
+        <button class="link skip" type="button">Show the answer</button>
+        <p class="verdict" role="status"></p>
+      </div>
+      <div class="wall" data-locked>
+        <p class="lt">Driftwood Cloud, free</p>
+        <p class="lm">Three projects, no charge</p>
+        <p>Your first three projects on Driftwood Cloud cost nothing.</p>
+        <p class="lc">Collection of Driftwood.</p>
+      </div>
+    </section>
+
+    <section class="ch" id="ch-5" data-ex="5" aria-labelledby="q5">
+      <p class="kick">Channel 5 · Exhibit 5</p>
+      <div class="q">
+        <h2 id="q5">What does Team on Driftwood Cloud cost, per seat a month?</h2>
+        <div class="opts" role="group" aria-label="Your answer"><button class="opt" type="button" data-a="8">$8</button><button class="opt" type="button" data-a="20">$20</button><button class="opt" type="button" data-a="45">$45</button></div>
+        <button class="link skip" type="button">Show the answer</button>
+        <p class="verdict" role="status"></p>
+      </div>
+      <div class="wall" data-locked>
+        <p class="lt">Driftwood Cloud, Team</p>
+        <p class="lm">$20 per seat, a month</p>
+        <p>The largest block on the board. For a team of five, $100 a month (an illustrative team).</p>
+        <p class="lc">Collection of Driftwood.</p>
+      </div>
+    </section>
+
+    <section class="ch" id="ch-6" aria-labelledby="h6">
+      <div class="menu">
+        <h2 class="kick" id="h6">Channel 6 · The café menu</h2>
+        <p class="course">To start</p>
+        <dl class="dish"><dt>The command-line tool</dt><dd>free</dd><dd class="desc">drift plan, drift apply, drift undo · Postgres, MySQL, SQLite · MIT licence</dd></dl>
+        <p class="course">Main</p>
+        <dl class="dish"><dt>Driftwood Cloud</dt><dd>free</dd><dd class="desc">up to three projects</dd></dl>
+        <p class="course">For the table</p>
+        <dl class="dish"><dt>Driftwood Cloud, Team</dt><dd>$20</dd><dd class="desc">per seat, a month</dd></dl>
+      </div>
+      <div class="q">
+        <div class="seats">
+          <label for="seats">Seats at your table</label>
+          <button class="step" type="button" data-d="-1" aria-label="One seat fewer">−</button>
+          <input id="seats" type="number" inputmode="numeric" min="1" max="500" value="5">
+          <button class="step" type="button" data-d="1" aria-label="One seat more">+</button>
+        </div>
+        <p class="lm" id="bill-line">Team for 5 seats, a month</p>
+        <p class="total" aria-live="polite" aria-describedby="bill-line">$<span id="total">100</span></p>
+        <p class="lc">Illustrative: seats × $20. Five seats come to $100 a month.</p>
+      </div>
+    </section>
+
+    <section class="ch" id="ch-7" aria-labelledby="h7">
+      <p class="kick">Channel 7 · Exit</p>
+      <div class="q">
+        <h2 id="h7">Take Driftwood home</h2>
+        <p>The command-line tool is free and open source under the MIT licence. Driftwood Cloud is free for three projects.</p>
+        <p class="title-go"><a class="btn wb" href="#download">Get the CLI</a> <a class="btn wb" href="#cloud">Start on Driftwood Cloud, free</a></p>
+      </div>
+      <div class="wall">
+        <p class="lt" id="score">You have named 0 of 5 numbers.</p>
+        <p class="lm">Every number on this board is Driftwood's own.</p>
+        <button class="link" type="button" id="reset">Cover the numbers again</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tuner" aria-label="Channels">
+    <p class="tv" aria-hidden="true">Channel <b id="tv">1</b></p>
+    <button class="flip" type="button" id="prev" aria-label="Previous channel">CH −</button>
+    <button class="flip" type="button" id="next" aria-label="Next channel">CH +</button>
+    <ol class="chs">
+      <li><a href="#ch-1" aria-label="Channel 1: commands">1</a></li>
+      <li><a href="#ch-2" aria-label="Channel 2: databases">2</a></li>
+      <li><a href="#ch-3" aria-label="Channel 3: the tool's price">3</a></li>
+      <li><a href="#ch-4" aria-label="Channel 4: free Cloud projects">4</a></li>
+      <li><a href="#ch-5" aria-label="Channel 5: Team price">5</a></li>
+      <li><a href="#ch-6" aria-label="Channel 6: the café menu">6</a></li>
+      <li><a href="#ch-7" aria-label="Channel 7: exit, get Driftwood">7</a></li>
+    </ol>
+    <p class="chn" id="chn" aria-live="polite">Now showing: commands</p>
+  </nav>
+</div>
+
+<script>
+{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // The product's own numbers. The board's areas come from these; the quiz checks against them.
+  const EX = {1: {n: 3, unit: ''}, 2: {n: 3, unit: ''}, 3: {n: 0, unit: '$'}, 4: {n: 3, unit: ''}, 5: {n: 20, unit: '$'}};
+  const SEAT = 20, NAMES = ['commands', 'databases', "the tool's price", 'free Cloud projects', 'Team price', 'the café menu', 'exit'];
+  const N = 7, price = seats => seats * SEAT;
+
+  // Self-check: the money adds up, every right answer is offered, and the board's areas match the numbers.
+  console.assert(price(5) === 100 && price(1) === 20, 'price: seats × $20');
+  for (const [i, e] of Object.entries(EX)) console.assert($$(`#ch-${i} .opt`).some(b => +b.dataset.a === e.n), `exhibit ${i}: answer offered`);
+  const units = Object.values(EX).reduce((s, e) => s + e.n, 0);
+  console.assert(units === 29 && EX[5].n / units === 20 / 29 && EX[1].n / units === (9 / 29) / 3, 'board: areas drawn to scale');
+
+  const state = {};   // exhibit -> 'right' | 'wrong' | 'shown'
+  let cur = 1;
+
+  const count = (el, to) => {
+    if (reduce || to === 0) { el.textContent = to; return; }
+    const t0 = performance.now(), ms = 500 + to * 25;
+    const tick = t => { const k = Math.min(1, (t - t0) / ms); el.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+
+  const reveal = (i, how, chosen) => {
+    if (state[i]) return;
+    state[i] = how;
+    const e = EX[i], sec = $(`#ch-${i}`);
+    $$('.opt', sec).forEach(b => { b.disabled = true; if (+b.dataset.a === e.n) b.classList.add('right'); else if (b === chosen) b.classList.add('wrong'); });
+    $('.verdict', sec).textContent = how === 'right' ? 'Right. The block is drawn to that size.' : how === 'wrong' ? `Not quite: it is ${e.unit}${e.n}.` : `It is ${e.unit}${e.n}.`;
+    $('.wall', sec).removeAttribute('data-locked');
+    $('.skip', sec).hidden = true;
+    const block = $(`.board [data-ex="${i}"]`), val = $('.val', block);
+    if (val) count(val, e.n);
+    if (i === 3) $('.zero .z').textContent = '$0, the seam';
+    $('.val-sr', block).textContent = `${e.unit}${e.n}`;
+    score();
+  };
+  const score = () => {
+    const right = Object.values(state).filter(s => s === 'right').length, named = Object.keys(state).length;
+    $('#score').textContent = `You guessed ${right} of 5 numbers right` + (named < 5 ? `, with ${5 - named} still covered.` : '.');
+  };
+  const reset = () => {
+    for (const i in EX) {
+      delete state[i];
+      const sec = $(`#ch-${i}`), block = $(`.board [data-ex="${i}"]`), val = $('.val', block);
+      $$('.opt', sec).forEach(b => { b.disabled = false; b.classList.remove('right', 'wrong'); });
+      $('.verdict', sec).textContent = '';
+      $('.wall', sec).setAttribute('data-locked', '');
+      $('.skip', sec).hidden = false;
+      if (val) val.textContent = '?';
+      if (+i === 3) $('.zero .z').textContent = 'the seam';
+      $('.val-sr', block).textContent = 'not yet revealed';
+    }
+    score();
+  };
+
+  const go = (i, write) => {
+    cur = ((i - 1 + N) % N) + 1;
+    $$('.ch').forEach(s => s.classList.toggle('on', s.id === `ch-${cur}`));
+    $$('.board [data-ex]').forEach(b => b.classList.toggle('on', +b.dataset.ex === cur));
+    $$('.chs a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === `#ch-${cur}`));
+    $('#tv').textContent = cur;
+    $('#chn').textContent = 'Now showing: ' + NAMES[cur - 1];
+    $('#labels').scrollTop = 0;
+    $('.screen').dataset.ch = cur;
+    if (write) history.replaceState(null, '', `#ch-${cur}`);
+  };
+  const fromHash = () => { const m = /^#ch-([1-7])$/.exec(location.hash); return m ? +m[1] : 1; };
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#ch-"]');
+    if (a) { e.preventDefault(); go(+a.getAttribute('href').slice(4), true); return; }
+    const opt = e.target.closest('.opt');
+    if (opt) { const i = +opt.closest('.ch').dataset.ex; reveal(i, +opt.dataset.a === EX[i].n ? 'right' : 'wrong', opt); return; }
+    if (e.target.closest('.skip')) reveal(+e.target.closest('.ch').dataset.ex, 'shown');
+  });
+  $('#prev').addEventListener('click', () => go(cur - 1, true));
+  $('#next').addEventListener('click', () => go(cur + 1, true));
+  $('#all').addEventListener('click', () => { for (const i in EX) reveal(+i, 'shown'); go(7, true); });
+  $('#reset').addEventListener('click', () => { reset(); go(1, true); });
+  addEventListener('hashchange', () => { if (/^#ch-[1-7]$/.test(location.hash)) go(fromHash()); });
+  // Number keys flip channels, like a remote; never while typing.
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,textarea,select')) return;
+    if (/^[1-7]$/.test(e.key)) go(+e.key, true);
+  });
+
+  // The café: seats × $20, the total counts to its new value.
+  const seats = $('#seats'), total = $('#total');
+  const bill = () => {
+    const s = Math.max(1, Math.min(500, Math.round(+seats.value) || 1));
+    $('#bill-line').textContent = `Team for ${s} seat${s === 1 ? '' : 's'}, a month`;
+    count(total, price(s));
+    return s;
+  };
+  seats.addEventListener('change', () => { seats.value = bill(); });
+  seats.addEventListener('input', bill);
+  $$('.step').forEach(b => b.addEventListener('click', () => { seats.value = Math.max(1, Math.min(500, (+seats.value || 1) + +b.dataset.d)); bill(); }));
+
+  score();
+  go(fromHash());
+}
+</script>
+</body>
+</html>

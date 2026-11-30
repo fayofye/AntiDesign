@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Driftwood: database migrations from the command line</title>
+<meta name="description" content="Driftwood is an open-source command-line tool for database migrations. Plan, apply and undo schema changes on Postgres, MySQL and SQLite.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 20c4-6 10-9 18-10 4-.5 7 .5 8 2s-1 4-5 5c-6 1.5-13 3-18 5-2 .8-4 0-3-2z' fill='%239e4320'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#ece6dc; --paper-deep:#e1d8c9; --ink:#1f2427; --muted:#585c5b; --rule:#cbbfac;
+  --rust:#9e4320;
+  --term:#1b2023; --term-fg:#e7e2d8; --term-dim:#97a19f; --ok:#a3cc9f; --add:#e3ae72; --rev:#eb9a8a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+code{font-family:var(--mono)}
+:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+.wrap{width:min(1160px, 100% - 2 * clamp(20px, 5vw, 56px));margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;z-index:10;background:var(--ink);color:var(--paper);padding:8px 12px}
+.skip:focus{left:8px}
+
+/* header */
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:24px;padding-block:20px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:600 1.3rem/1 var(--serif);letter-spacing:.01em}
+.top nav{margin-left:auto}
+.top nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+.top nav a{display:block;padding:8px 12px;border-radius:3px;text-decoration:none;font-size:.95rem;color:var(--muted)}
+.top nav a:hover{color:var(--ink);background:rgba(31,36,39,.07)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border:1.5px solid var(--ink);border-radius:3px;font:600 .95rem/1 var(--sans);text-decoration:none;transition:background-color .15s,color .15s,border-color .15s}
+.btn-sm{padding:9px 14px;font-size:.9rem}
+.btn-solid{background:var(--ink);color:var(--paper)}
+.btn-solid:hover{background:var(--rust);border-color:var(--rust)}
+.btn-ghost{background:transparent;color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+
+/* wood grain: stretched rings */
+.grain{position:absolute;inset:0;pointer-events:none;
+  background:repeating-radial-gradient(160% 46% at 96% 58%, transparent 0 13px, rgba(110,84,52,.13) 13px 14.5px);
+  -webkit-mask-image:linear-gradient(100deg,transparent 35%,#000 85%);mask-image:linear-gradient(100deg,transparent 35%,#000 85%)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding-block:clamp(40px,8vw,96px) clamp(72px,10vw,128px)}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(36px,5vw,72px);align-items:center}
+.eyebrow{margin:0 0 20px;font:500 .8rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--rust)}
+h1{margin:0 0 24px;font:400 clamp(2.7rem,6.2vw,5.2rem)/1 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+h1 em{color:var(--rust)}
+.lede{max-width:34em;margin:0 0 32px;font-size:clamp(1.05rem,1.4vw,1.2rem);color:#3a3f41}
+
+/* terminal */
+.term{margin:0;overflow:hidden;border-radius:6px;background:var(--term);color:var(--term-fg);font:13.5px/1.65 var(--mono);
+  box-shadow:0 30px 60px -30px rgba(40,30,20,.6),0 2px 6px rgba(40,30,20,.12)}
+.term-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.09)}
+.term-head [role=tablist]{display:flex}
+.term-head button{appearance:none;margin-bottom:-1px;padding:12px 18px;border:0;border-bottom:2px solid transparent;background:none;color:var(--term-dim);font:inherit;cursor:pointer}
+.term-head button:hover{color:var(--term-fg)}
+.term-head button[aria-selected=true]{color:var(--term-fg);border-bottom-color:var(--add)}
+.term-head button:focus-visible{outline-color:var(--add);outline-offset:-4px}
+.term-path{padding-right:16px;font-size:12px;color:var(--term-dim)}
+.screen{min-height:calc(12 * 1.65em + 46px);padding:20px 22px 26px;overflow-x:auto}
+.screen:focus-visible{outline-color:var(--add);outline-offset:-4px}
+.l{min-height:1.65em;white-space:pre;animation:rise .3s ease-out both;animation-delay:calc(var(--i,0) * 40ms)}
+.p{color:var(--add)} .c{font-weight:700} .d{color:var(--term-dim)} .a{color:var(--add)} .ok{color:var(--ok)} .r{color:var(--rev)}
+.cur{display:inline-block;width:.6em;height:1.15em;vertical-align:-.22em;background:var(--term-fg);animation:blink 1.1s steps(1) infinite}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}}
+@keyframes blink{50%{opacity:0}}
+
+/* sections */
+.section{position:relative;padding-block:clamp(72px,11vw,140px);border-top:1px solid var(--rule)}
+.sec-head{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:16px 56px;align-items:end;margin-bottom:clamp(44px,6vw,76px)}
+.sec-head p{margin:0;max-width:30em;color:var(--muted)}
+.sec-head .tag{grid-column:1/-1;font:500 .85rem/1 var(--mono);color:var(--rust)}
+.tag::before{content:"-- ";content:"-- " / ""}
+h2{margin:0;font:400 clamp(2rem,4.2vw,3.3rem)/1.05 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+
+/* commands track */
+.track{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px);margin:0;padding:0;list-style:none}
+.track::before{content:"";position:absolute;left:12px;right:0;top:12px;border-top:1.5px solid var(--rule)}
+.step{position:relative}
+.node{position:relative;z-index:1;display:block;width:24px;height:24px;margin-bottom:28px;color:var(--rust)}
+.step-n{margin:0 0 10px;font:500 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.step h3{margin:0 0 12px;font:600 clamp(1.3rem,2vw,1.6rem)/1.2 var(--mono);letter-spacing:-.02em}
+.step p:last-child{margin:0;max-width:24em}
+
+/* databases */
+.band{background:var(--paper-deep);overflow:hidden}
+.band .grain{-webkit-mask-image:linear-gradient(180deg,transparent 10%,#000 100%);mask-image:linear-gradient(180deg,transparent 10%,#000 100%);opacity:.7}
+.band .wrap{position:relative}
+.dbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin:0;padding:0;list-style:none}
+.dbs li{display:flex;flex-direction:column;gap:12px;padding-top:18px;border-top:2px solid var(--ink)}
+.db-name{font:400 clamp(2.2rem,4.6vw,3.8rem)/1 var(--serif);letter-spacing:-.015em}
+.dbs code{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(18px,2.5vw,28px)}
+.plan{display:flex;flex-direction:column;padding:clamp(26px,3vw,38px)}
+.plan h3,.plan h4,.cloud > h3{margin:0;font:600 .8rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.price{margin:22px 0 6px;font:400 clamp(3rem,6vw,4.6rem)/1 var(--serif);letter-spacing:-.02em}
+.price-note{margin:0;font-size:.95rem;color:var(--muted)}
+.plan-body{margin:18px 0 28px;max-width:24em}
+.plan .btn{margin-top:auto;align-self:flex-start}
+.plan-oss{border-radius:4px;background:var(--ink);color:var(--paper)}
+.plan-oss .price-note{color:#c4bdb2}
+.plan-oss .btn-solid{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.plan-oss .btn-solid:hover{background:var(--add);border-color:var(--add)}
+.cloud{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:4px}
+.cloud > h3{position:absolute;top:0;left:22px;transform:translateY(-50%);padding:0 10px;background:var(--paper);color:var(--rust)}
+.cloud .plan + .plan{border-left:1px solid var(--rule)}
+.cloud .plan{padding-top:clamp(34px,3.6vw,44px)}
+
+/* closing */
+.end{padding-block:clamp(80px,12vw,160px);background:var(--term);color:var(--term-fg)}
+.end h2{color:var(--paper)}
+.end-cmd{margin:28px 0;font:600 clamp(2.4rem,9vw,7.5rem)/1 var(--mono);letter-spacing:-.04em;white-space:nowrap;color:var(--add)}
+.end-cmd span{color:var(--term-dim)}
+.end-note{max-width:30em;margin:0 0 36px;color:var(--term-dim)}
+.end-note code{color:var(--term-fg)}
+.end .btn-solid{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.end .btn-solid:hover{background:var(--add);border-color:var(--add)}
+.end .btn-ghost{border-color:var(--term-fg);color:var(--term-fg)}
+.end .btn-ghost:hover{background:var(--term-fg);color:var(--term)}
+
+/* footer */
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;padding-block:32px;font-size:.9rem;color:var(--muted)}
+.foot .brand{font-size:1.05rem;color:var(--ink)}
+.foot nav{margin-left:auto;display:flex;gap:20px}
+.foot nav a{text-decoration:none}
+.foot nav a:hover{text-decoration:underline}
+
+@media (max-width:900px){
+  .hero-grid,.sec-head,.plans{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .track{grid-template-columns:minmax(0,1fr);padding-left:48px}
+  .track::before{left:11px;right:auto;top:12px;bottom:12px;border-top:0;border-left:1.5px solid var(--rule)}
+  .node{position:absolute;left:-48px;top:0;margin:0}
+  .dbs,.cloud{grid-template-columns:minmax(0,1fr)}
+  .cloud .plan + .plan{border-left:0;border-top:1px solid var(--rule)}
+  .cloud .plan + .plan{padding-top:clamp(26px,3vw,38px)}
+}
+@media (max-width:640px){
+  .top{gap:12px}
+  .top .btn{margin-left:auto}
+  .top nav{order:3;width:100%;margin:0}
+  .top nav ul{overflow-x:auto}
+  .top nav li:first-child a{padding-left:0}
+  .term{font-size:12.5px}
+  .foot nav{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top wrap">
+  <a class="brand" href="#" aria-label="Driftwood home">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 20c4-6 10-9 18-10 4-.5 7 .5 8 2s-1 4-5 5c-6 1.5-13 3-18 5-2 .8-4 0-3-2z" fill="#9e4320"/><path d="M8 19.2c5-3 10-4.6 16-5.6M10.5 21.6c4-1.5 8-2.6 12.5-3.5" fill="none" stroke="#ece6dc" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <span>Driftwood</span>
+  </a>
+  <nav aria-label="Primary">
+    <ul>
+      <li><a href="#commands">Commands</a></li>
+      <li><a href="#databases">Databases</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#">Docs</a></li>
+    </ul>
+  </nav>
+  <a class="btn btn-ghost btn-sm" href="#">Source</a>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Open source &middot; MIT licensed</p>
+        <h1 id="hero-title">See the change before it <em>lands</em>.</h1>
+        <p class="lede">Driftwood is a command-line tool for database migrations. Plan a schema change, apply it, and undo it when you need to, on Postgres, MySQL and SQLite.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="#start">Get started</a>
+          <a class="btn btn-ghost" href="#">Read the docs</a>
+        </div>
+      </div>
+
+      <figure class="term" aria-label="Example terminal session">
+        <div class="term-head">
+          <div role="tablist" aria-label="Commands">
+            <button role="tab" id="t-plan" aria-controls="p-plan" aria-selected="true">plan</button>
+            <button role="tab" id="t-apply" aria-controls="p-apply" aria-selected="false" tabindex="-1">apply</button>
+            <button role="tab" id="t-undo" aria-controls="p-undo" aria-selected="false" tabindex="-1">undo</button>
+          </div>
+          <span class="term-path" aria-hidden="true">~/shop</span>
+        </div>
+
+        <div class="screen" role="tabpanel" id="p-plan" aria-labelledby="t-plan" tabindex="0">
+          <div class="l"><span class="p">$</span> <span class="c">drift plan</span></div>
+          <div class="l"><span class="d">target </span> postgres://localhost/shop</div>
+          <div class="l"><span class="d">pending</span> 2 migrations</div>
+          <div class="l"> </div>
+          <div class="l"><span class="a">+ 0007_add_order_status.sql</span></div>
+          <div class="l">    ALTER TABLE orders</div>
+          <div class="l">      ADD COLUMN status text NOT NULL DEFAULT 'open';</div>
+          <div class="l"><span class="a">+ 0008_index_order_status.sql</span></div>
+          <div class="l">    CREATE INDEX orders_status_idx ON orders (status);</div>
+          <div class="l"> </div>
+          <div class="l"><span class="d">Nothing has run. Next:</span> drift apply</div>
+          <div class="l"><span class="p">$</span> <span class="cur" aria-hidden="true"></span></div>
+        </div>
+
+        <div class="screen" role="tabpanel" id="p-apply" aria-labelledby="t-apply" tabindex="0" hidden>
+          <div class="l"><span class="p">$</span> <span class="c">drift apply</span></div>
+          <div class="l"><span class="d">target </span> postgres://localhost/shop</div>
+          <div class="l"> </div>
+          <div class="l"><span class="ok">&#10003; 0007_add_order_status.sql</span></div>
+          <div class="l"><span class="ok">&#10003; 0008_index_order_status.sql</span></div>
+          <div class="l"> </div>
+          <div class="l">Applied 2 migrations. <span class="d">Schema is at</span> 0008.</div>
+          <div class="l"><span class="p">$</span> <span class="cur" aria-hidden="true"></span></div>
+        </div>
+
+        <div class="screen" role="tabpanel" id="p-undo" aria-labelledby="t-undo" tabindex="0" hidden>
+          <div class="l"><span class="p">$</span> <span class="c">drift undo</span></div>
+          <div class="l"><span class="d">target </span> postgres://localhost/shop</div>
+          <div class="l"> </div>
+          <div class="l"><span class="r">- 0008_index_order_status.sql</span></div>
+          <div class="l">    DROP INDEX orders_status_idx;</div>
+          <div class="l"> </div>
+          <div class="l">Undid 1 migration. <span class="d">Schema is at</span> 0007.</div>
+          <div class="l"><span class="p">$</span> <span class="cur" aria-hidden="true"></span></div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="commands" class="section" aria-labelledby="commands-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="tag">0001_commands</p>
+        <h2 id="commands-title">Three commands. That&rsquo;s the whole tool.</h2>
+        <p>Every schema change takes the same path: look at it, run it, and step back if it was wrong.</p>
+      </header>
+      <ol class="track">
+        <li class="step">
+          <svg class="node" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ink)"><circle cx="12" cy="12" r="9" fill="var(--paper)" stroke="currentColor" stroke-width="2" stroke-dasharray="3.2 2.6"/></svg>
+          <p class="step-n">Step 1 &middot; Look</p>
+          <h3>drift plan</h3>
+          <p>Compares your migrations with the database and prints exactly what would run. Nothing in the schema changes.</p>
+        </li>
+        <li class="step">
+          <svg class="node" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>
+          <p class="step-n">Step 2 &middot; Run</p>
+          <h3>drift apply</h3>
+          <p>Runs the pending migrations in order and tells you where the schema now stands.</p>
+        </li>
+        <li class="step">
+          <svg class="node" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--paper)" stroke="currentColor" stroke-width="2"/><path d="M15.6 15.2A4.6 4.6 0 1 1 15.9 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16.4 6.6v3.4H13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p class="step-n">Step 3 &middot; Step back</p>
+          <h3>drift undo</h3>
+          <p>Reverses the last migration you applied, so a bad change doesn&rsquo;t have to stay.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="databases" class="section band" aria-labelledby="db-title">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="tag">0002_databases</p>
+        <h2 id="db-title">Same commands on every database.</h2>
+        <p>Plan, apply and undo work the same way on all three. Change the target, keep the habit.</p>
+      </header>
+      <ul class="dbs">
+        <li><span class="db-name">Postgres</span><code>postgres://localhost/shop</code></li>
+        <li><span class="db-name">MySQL</span><code>mysql://localhost/shop</code></li>
+        <li><span class="db-name">SQLite</span><code>sqlite://./shop.db</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="tag">0003_pricing</p>
+        <h2 id="pricing-title">The tool is free. The cloud is optional.</h2>
+        <p>Use the command line on its own for as long as you like. Add Driftwood Cloud when it suits you.</p>
+      </header>
+      <div class="plans">
+        <article class="plan plan-oss" aria-labelledby="plan-cli">
+          <h3 id="plan-cli">Driftwood CLI</h3>
+          <p class="price">Free</p>
+          <p class="price-note">Open source, MIT license</p>
+          <p class="plan-body">Every command, on Postgres, MySQL and SQLite. Read it, fork it, ship it.</p>
+          <a class="btn btn-solid" href="#">View the source</a>
+        </article>
+        <div class="cloud" role="group" aria-labelledby="cloud-title">
+          <h3 id="cloud-title">Driftwood Cloud</h3>
+          <article class="plan" aria-labelledby="plan-free">
+            <h4 id="plan-free">Free</h4>
+            <p class="price">$0</p>
+            <p class="price-note">For up to 3 projects</p>
+            <p class="plan-body">Start with Cloud at no cost.</p>
+            <a class="btn btn-ghost" href="#">Start free</a>
+          </article>
+          <article class="plan" aria-labelledby="plan-team">
+            <h4 id="plan-team">Team</h4>
+            <p class="price">$20</p>
+            <p class="price-note">Per seat, per month</p>
+            <p class="plan-body">For teams who share their projects.</p>
+            <a class="btn btn-ghost" href="#">Start a team</a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="start" class="end" aria-labelledby="start-title">
+    <div class="wrap">
+      <h2 id="start-title">Start with a plan.</h2>
+      <p class="end-cmd" aria-label="drift plan"><span>$</span> drift plan</p>
+      <p class="end-note">It only reads. Nothing changes until you run <code>drift apply</code>.</p>
+      <div class="actions">
+        <a class="btn btn-solid" href="#">Read the docs</a>
+        <a class="btn btn-ghost" href="#">View the source</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <span class="brand">Driftwood</span>
+  <span>Open source under the MIT License.</span>
+  <nav aria-label="Footer">
+    <a href="#">Docs</a>
+    <a href="#">Source</a>
+    <a href="#pricing">Cloud</a>
+  </nav>
+</footer>
+
+<script>
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function select(tab, focus) {
+  for (const t of tabs) {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  }
+  if (focus) tab.focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => select(t));
+  t.addEventListener('keydown', e => {
+    const n = tabs.length;
+    const next = {ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1}[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    select(tabs[next], true);
+  });
+});
+// stagger the line reveal; it replays each time a panel is shown
+document.querySelectorAll('.screen').forEach(s => [...s.children].forEach((l, i) => l.style.setProperty('--i', i)));
+</script>
+</body>
+</html>
