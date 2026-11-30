@@ -261,13 +261,13 @@ body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,syste
 </article>
 
 <article class="spec" id="phy-09" data-name="Iron filings">
-<header><h2><code>phy-09</code> Iron filings</h2><p><b>Use it when:</b> a quiet page for engineering, sensing or anything with a field. <b>Change:</b> the mark length and spacing, the field's reach.</p></header>
+<header><h2><code>phy-09</code> Iron filings</h2><p><b>Use it when:</b> a quiet page for engineering, sensing or anything with a field, where the logo should be pulled together rather than shown. <b>Change:</b> the logo, the mark length and spacing, the field's reach.</p></header>
 <div class="stage" style="background:#F4F2EC;color:#25292D">
   <div class="p09">
     <p class="p09-kick">Ferrite &amp; Field · sample magnetic position sensors</p>
     <h3>Where the field goes, the filings follow.</h3>
-    <canvas role="img" tabindex="0" aria-label="A sheet of paper scattered with iron filings, and a small bar magnet that follows the cursor. Filings near the magnet turn to trace its field lines; far ones stay where they lie. Focus the sheet and use the arrow keys to move the magnet."></canvas>
-    <div class="p09-ctl"><button type="button">Shake the paper</button><small>Schibsted Grotesk · OFL · fallback Helvetica.</small></div>
+    <canvas role="img" tabindex="0" aria-label="A sheet of paper scattered with iron filings, and a small bar magnet that follows the cursor. Filings near the magnet turn to trace its field lines. As the magnet moves, it pulls filings across the paper until they form the company's mark: F&amp;F in a ring. Filings far from the magnet fall off the mark and go back to where they lay, until the magnet comes near again. Shake the paper scatters them again. Focus the sheet and use the arrow keys to move the magnet."></canvas>
+    <div class="p09-ctl"><button type="button">Shake the paper</button><small>Move the magnet across the sheet and the filings gather into the mark (a sample logo). Schibsted Grotesk · OFL · fallback Helvetica.</small></div>
   </div>
 </div>
 </article>
@@ -955,40 +955,109 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // phy-09 Iron filings (Schibsted Grotesk)
 {
   const root = document.getElementById('phy-09'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
-  const DT = 1 / 60;
+  const DT = 1 / 60, K = 42, C = 2 * Math.sqrt(K); // a critically damped spring carries each filing into the mark in about a second
+  const LOGO = 'F&F'; // the sample company's mark: its initials in a ring
   const field = (x, y) => { const d = Math.hypot(x, y), ux = x / d, uy = y / d, k = 3 * ux; return [k * ux - 1, k * uy]; }; // a dipole pointing along +x
   { const [a, b] = field(1, 0), [c, d] = field(0, 1); console.assert(Math.abs(b) < 1e-9 && Math.abs(d) < 1e-9 && a > 0 && c < 0, 'phy-09: the field runs along the axis beside the magnet and back the other way above it'); }
-  let W = 0, H = 0, dpr = 1, marks = [], mag = null, L = 9, quiet = true, seed = 3;
+  { let x = 100, v = 0; for (let i = 0; i < 120; i++) { v += (-K * x - C * v) * DT; x += v * DT; } console.assert(Math.abs(x) < .5 && Math.abs(v) < 1, 'phy-09: a filing settles into the mark within two seconds'); }
+  const holds = (d, reach, was) => d < reach * (was ? 1.06 : .94); // the magnet holds a filing in the mark within its reach; a little give either way stops it flickering at the edge
+  console.assert(holds(10, 100, false) && holds(104, 100, true) && !holds(98, 100, false) && !holds(120, 100, true), 'phy-09: filings hold near the magnet and fall off far from it');
+  let W = 0, H = 0, dpr = 1, marks = [], mag = null, L = 9, quiet = true, seed = 3, charge = 0;
   const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const shake = () => { for (const f of marks) { f.t = rnd() * Math.PI; f.w = 0; } };
-  const pull = f => { // the torque on one filing, or null when friction holds it where it lies
+  const shake = () => { charge = 0; for (const f of marks) { f.x = f.hx; f.y = f.hy; f.vx = f.vy = 0; f.cap = f.on = f.back = false; f.t = f.t0 = rnd() * Math.PI; f.w = 0; } };
+  const blur = (src, w, h, r) => { // a box blur, across then down
+    const tmp = new Float32Array(w * h), out = new Float32Array(w * h), n = 2 * r + 1, cx = x => Math.min(w - 1, Math.max(0, x)), cy = y => Math.min(h - 1, Math.max(0, y));
+    for (let y = 0; y < h; y++) { let s = 0; for (let x = -r; x <= r; x++) s += src[y * w + cx(x)]; for (let x = 0; x < w; x++) { tmp[y * w + x] = s / n; s += src[y * w + cx(x + r + 1)] - src[y * w + cx(x - r)]; } }
+    for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y <= r; y++) s += tmp[cy(y) * w + x]; for (let y = 0; y < h; y++) { out[y * w + x] = s / n; s += tmp[cy(y + r + 1) * w + x] - tmp[cy(y - r) * w + x]; } }
+    return out;
+  };
+  const logo = n => { // up to n places spread over the mark, each with the angle of the stroke it lies in
+    const w = Math.max(2, Math.round(W)), h = Math.max(2, Math.round(H)), oc = document.createElement('canvas'); oc.width = w; oc.height = h;
+    const o = oc.getContext('2d'), cx = w / 2, cy = h / 2, r = h * .4;
+    o.lineWidth = h * .055; o.beginPath(); o.arc(cx, cy, r, 0, Math.PI * 2); o.stroke();
+    o.font = `800 ${Math.round(h * .34)}px 'Schibsted Grotesk', Helvetica, Arial, sans-serif`; o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.fillText(LOGO, cx, cy + h * .02, r * 1.5);
+    const a = o.getImageData(0, 0, w, h).data, m = new Float32Array(w * h); let area = 0;
+    for (let i = 0; i < m.length; i++) { m[i] = a[i * 4 + 3] / 255; if (m[i] > .5) area++; }
+    // the stroke direction at each point: the structure tensor of the mark's edges, so the two sides of a stem agree instead of cancelling
+    const b = blur(m, w, h, 2), xx = new Float32Array(w * h), xy = new Float32Array(w * h), yy = new Float32Array(w * h);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, gx = b[i + 1] - b[i - 1], gy = b[i + w] - b[i - w]; xx[i] = gx * gx; xy[i] = gx * gy; yy[i] = gy * gy; }
+    const jxx = blur(xx, w, h, 9), jxy = blur(xy, w, h, 9), jyy = blur(yy, w, h, 9);
+    const want = Math.round(n * .55), ts = Math.sqrt(area / Math.max(1, want)), out = [];
+    for (let y = ts / 2; y < h; y += ts) for (let x = ts / 2; x < w; x += ts) {
+      const px = Math.round(x + (rnd() - .5) * ts * .5), py = Math.round(y + (rnd() - .5) * ts * .5), i = py * w + px;
+      if (px < 1 || py < 1 || px >= w - 1 || py >= h - 1 || m[i] < .5) continue;
+      const t = jxx[i] + jyy[i] > 1e-6 ? .5 * Math.atan2(2 * jxy[i], jxx[i] - jyy[i]) + Math.PI / 2 : Math.atan2(py - cy, px - cx) + Math.PI / 2;
+      out.push({x: px, y: py, t});
+    }
+    return out.slice(0, n);
+  };
+  const assign = () => { // each place in the mark takes the nearest filing still lying free
+    for (const f of marks) f.tg = null;
+    const free = marks.slice(), places = logo(marks.length);
+    for (let i = places.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [places[i], places[j]] = [places[j], places[i]]; }
+    for (const g of places) {
+      let best = 0, bd = Infinity;
+      for (let k = 0; k < free.length; k++) { const d = (free[k].hx - g.x) ** 2 + (free[k].hy - g.y) ** 2; if (d < bd) { bd = d; best = k; } }
+      free[best].tg = g; free[best].reach = .42 * (.8 + .4 * rnd()); free[best] = free[free.length - 1]; free.pop();
+    }
+    return places.length;
+  };
+  const pull = f => { // the torque on one free filing, or null when friction holds it where it lies
     const dx = f.x - mag.x, dy = f.y - mag.y, d = Math.hypot(dx, dy); if (d < 18) return null;
     const s = Math.min(1, (110 / d) ** 2), [bx, by] = field(dx, dy);
     let diff = Math.atan2(by, bx) - f.t; diff -= Math.round(diff / Math.PI) * Math.PI; // a filing has no head: angles match modulo pi
     return Math.abs(diff * s) < .03 ? null : [diff, s];
   };
-  const build = () => {
-    const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+  const build = force => {
+    const r = cv.getBoundingClientRect();
+    if (!force && marks.length && Math.round(r.width) === Math.round(W) && Math.round(r.height) === Math.round(H)) return; // same size: keep the mark as it stands
+    W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     seed = 3; const sp = W < 500 ? 13 : 15; L = sp * .62; marks = [];
-    for (let y = sp / 2; y < H; y += sp) for (let x = sp / 2; x < W; x += sp) marks.push({x: x + (rnd() - .5) * sp * .6, y: y + (rnd() - .5) * sp * .6, t: 0, w: 0});
+    for (let y = sp / 2; y < H; y += sp) for (let x = sp / 2; x < W; x += sp) { const hx = x + (rnd() - .5) * sp * .6, hy = y + (rnd() - .5) * sp * .6; marks.push({hx, hy, x: hx, y: hy, vx: 0, vy: 0, t: 0, w: 0, cap: false, tg: null}); }
+    const n = assign(); console.assert(n > marks.length * .3 && n <= marks.length, 'phy-09: the mark takes about half the filings');
     shake(); mag = null; draw();
+  };
+  const gather = dist => { // the magnet's travel charges it, and its reach grows until every filing meant for the mark is pulled in
+    charge = Math.min(1, charge + dist / (W * 1.2));
+    const R = 60 + charge * Math.hypot(W, H);
+    for (const f of marks) if (f.tg && !f.on && Math.hypot(f.x - mag.x, f.y - mag.y) < R) f.on = true;
+    for (const f of marks) if (f.on) { // within the magnet's reach a filing is held in the mark; beyond it, it falls off and goes back to where it lay
+      const held = holds(Math.hypot(f.tg.x - mag.x, f.tg.y - mag.y), W * f.reach, f.cap);
+      if (f.cap && !held) { f.back = true; f.vy += 40; } // a small drop as it lets go
+      if (held) f.back = false;
+      f.cap = held;
+    }
   };
   const step = () => {
     let moved = false;
-    if (mag) for (const f of marks) {
+    for (const f of marks) {
+      if (f.cap || f.back) { // held, a spring carries it to its place in the mark along the stroke; let go, the same spring takes it back to where it lay
+        const ax = f.cap ? f.tg.x : f.hx, ay = f.cap ? f.tg.y : f.hy, at = f.cap ? f.tg.t : f.t0;
+        f.vx += (K * (ax - f.x) - C * f.vx) * DT; f.vy += (K * (ay - f.y) - C * f.vy) * DT; f.x += f.vx * DT; f.y += f.vy * DT;
+        let d = at - f.t; d -= Math.round(d / Math.PI) * Math.PI; f.t += d * .15;
+        if (Math.abs(ax - f.x) + Math.abs(ay - f.y) > .3 || Math.abs(f.vx) + Math.abs(f.vy) > .3 || Math.abs(d) > .01) moved = true;
+        else { f.x = ax; f.y = ay; f.vx = f.vy = 0; f.t = at; f.back = false; }
+        continue;
+      }
+      if (!mag) continue;
       const p = pull(f);
       if (!p && Math.abs(f.w) < .05) { f.w = 0; continue; }
       f.w = (f.w + (p ? p[0] * p[1] : 0) * 160 * DT) * .82; f.t += f.w * DT; moved = true;
     }
     quiet = !moved;
   };
+  const stroke = (set, colour, width) => {
+    ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath();
+    for (const f of set) { const dx = Math.cos(f.t) * L / 2, dy = Math.sin(f.t) * L / 2; ctx.moveTo(f.x - dx, f.y - dy); ctx.lineTo(f.x + dx, f.y + dy); }
+    ctx.stroke();
+  };
   const draw = () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#F4F2EC'; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#34383C'; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.beginPath();
-    for (const f of marks) { const dx = Math.cos(f.t) * L / 2, dy = Math.sin(f.t) * L / 2; ctx.moveTo(f.x - dx, f.y - dy); ctx.lineTo(f.x + dx, f.y + dy); }
-    ctx.stroke();
+    ctx.fillStyle = '#F4F2EC'; ctx.fillRect(0, 0, W, H); ctx.lineCap = 'round';
+    stroke(marks.filter(f => !f.cap), '#34383C', 1.4);
+    stroke(marks.filter(f => f.cap), '#1E2124', 1.6);
     if (!mag) return;
     ctx.save(); ctx.translate(mag.x, mag.y);
     ctx.fillStyle = '#34383C'; ctx.fillRect(-23, -7, 23, 14); ctx.fillStyle = '#B23A2E'; ctx.fillRect(0, -7, 23, 14);
@@ -998,21 +1067,31 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let raf = 0, last = 0, acc = 0, seen = false;
   const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((!quiet) && seen) raf = requestAnimationFrame(tick); };
   const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  const moveTo = (x, y) => {
-    mag = {x: Math.min(W - 24, Math.max(24, x)), y: Math.min(H - 8, Math.max(8, y))};
-    if (reduce) { for (const f of marks) { const p = pull(f); if (p) f.t += p[0]; } return draw(); } // reduced motion: the filings jump straight to where they settle
+  const settle = () => { // reduced motion: every filing jumps straight to where it settles
+    for (const f of marks) {
+      if (f.cap) { f.x = f.tg.x; f.y = f.tg.y; f.t = f.tg.t; f.vx = f.vy = 0; continue; }
+      if (f.back) { f.x = f.hx; f.y = f.hy; f.t = f.t0; f.vx = f.vy = 0; f.back = false; }
+      const p = pull(f); if (p) f.t += p[0];
+    }
+    draw();
+  };
+  const moveTo = (x, y, boost = 1) => {
+    const nx = Math.min(W - 24, Math.max(24, x)), ny = Math.min(H - 8, Math.max(8, y));
+    const dist = mag ? Math.hypot(nx - mag.x, ny - mag.y) * boost : 0;
+    mag = {x: nx, y: ny}; gather(dist);
+    if (reduce) return settle();
     quiet = false; wake();
   };
   cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); moveTo(e.clientX - r.left, e.clientY - r.top); });
   cv.addEventListener('focus', () => { if (!mag) moveTo(W / 2, H / 2); });
   cv.addEventListener('keydown', e => {
     const d = {ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20]}[e.key];
-    if (!d) return; e.preventDefault(); moveTo((mag ? mag.x : W / 2) + d[0], (mag ? mag.y : H / 2) + d[1]);
+    if (!d) return; e.preventDefault(); moveTo((mag ? mag.x : W / 2) + d[0], (mag ? mag.y : H / 2) + d[1], 3); // keys travel less, so each step charges more
   });
-  root.querySelector('button').addEventListener('click', () => { shake(); draw(); if (mag) moveTo(mag.x, mag.y); });
+  root.querySelector('button').addEventListener('click', () => { shake(); if (!mag) return draw(); if (reduce) return settle(); quiet = false; wake(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
-  new ResizeObserver(build).observe(cv);
-  document.fonts.ready.then(draw);
+  new ResizeObserver(() => build()).observe(cv);
+  document.fonts.load("800 40px 'Schibsted Grotesk'").then(() => { if (W && !mag) build(true); }); // the mark is cut from the face, so recut it once the face arrives
 }
 // phy-10 Toss the cards (Yeseva One)
 {

@@ -91,7 +91,7 @@ Canvas scenes pushed by the cursor, a finger or the keys, on a fixed timestep. E
 | phy-06 | Water ripple | Water, glass or anything seen through a surface: a pool, a spa, a drink | What lies under the water, the damping, the drop size | Federo |
 | phy-07 | Falling sand | Time, quantity or filling up is the story: a timer, a quota, a deadline | The vessel's shape, grain colours, how much it holds | Jersey 10 |
 | phy-08 | Flock | A crowd, a community or a migration is the product | The creatures, where they roost, the flocking weights | Fanwood Text |
-| phy-09 | Iron filings | A quiet page for engineering, sensing or anything with a field | The mark length and spacing, the field's reach | Schibsted Grotesk |
+| phy-09 | Iron filings | A quiet page for engineering, sensing or anything with a field; moving the magnet pulls the filings into the logo | The logo, the mark length and spacing, the field's reach | Schibsted Grotesk |
 | phy-10 | Toss the cards | A handful of short things to browse: postcards, recipes, products, team notes | The card copy and size, the table, friction | Yeseva One |
 | phy-11 | Balance scale | Two plans or two choices are weighed against each other | What each pan holds, the prices, the tilt scale | Brygada 1918 |
 | phy-12 | Rubber-band list | A quiet list or timetable should feel physical without moving on its own | The rows, the stretch limit, the spring | Atkinson Hyperlegible |
