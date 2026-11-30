@@ -62,3 +62,4 @@ Score each design 0 (fails), 1 (partly) or 2 (passes) on each line; 18 is the to
 |---|---|---|---|---|---|---|
 | 1.5.0 | 2026-11-27 | 1 Halden Mutual | quiet, quiet, loud | 17, 18, 18 | 11 / 16 | Ruler nav read as a top bar; three quiet roll options equal to the default were fixed. `runs/1.5.0/NOTES.md` |
 | 1.5.0 | 2026-11-27 | 3 Brasa Nove | loud, quiet, loud | 18, 18, 18 | — | All checks clean in Chrome and WebKit. `runs/1.5.0/NOTES.md` |
+| 1.6.0 | 2026-11-29 | 5 Driftwood | loud, loud, loud | 17, 16, 17 | 9 / 16 | The batch didn't mix tones (the rule was ambiguous; fixed after the run). The new Behaviour rule was followed. `runs/1.6.0/NOTES.md` |

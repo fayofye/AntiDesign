@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRIFTWOOD · a zine about three commands</title>
+<meta name="description" content="Driftwood is an open-source command-line tool for database migrations: drift plan, drift apply, drift undo. Postgres, MySQL and SQLite. Free under the MIT licence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* Punk zine rules: photocopied black and white, ransom-note letters, typewriter text, tape, handwritten arrows.
+   Colours: ground (the copier lid), paper, toner, tape. Nothing else. */
+:root{
+  --lid:#1A1A1A; --paper:#F2F2F0; --k:#111111; --tape:rgba(214,214,208,.82);
+  --u:7px;
+  --s1:14px; --s2:19px; --s3:27px; --s4:38px; --s5:54px;
+  --type:'Special Elite','American Typewriter','Courier New',monospace;
+  --hand:'Permanent Marker','Marker Felt','Bradley Hand',cursive;
+  --ph:calc(100svh - 10*var(--u));
+  --pw:min(92vw, calc(var(--ph) * .72));
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--lid);color:var(--k);font:400 var(--s2)/1.45 var(--type)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,p,ul,ol{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+
+/* Reading direction: the pages are taped end to end and read sideways.
+   Without JS the strip is a plain horizontal scroll box. With JS it is pinned, and the page's own
+   vertical scroll moves it, so the wheel, keys and swipes all keep their normal job. */
+.view{display:flex;align-items:center;overflow-x:auto;min-height:100svh;padding:0 calc(var(--u)*4)}
+.strip{display:flex;align-items:center;gap:calc(var(--u)*4);padding:calc(var(--u)*5) 0}
+.pin .view{position:sticky;top:0;height:100svh;overflow:hidden;padding:0}
+.pin .strip{padding:0 max(calc(var(--u)*3), calc((100vw - var(--pw)) / 2)) 0 max(calc(var(--u)*3), min(calc(var(--u)*8), calc((100vw - var(--pw)) / 2)));will-change:transform}
+
+/* A photocopied page */
+.pg{position:relative;flex:0 0 auto;width:var(--pw);min-height:var(--ph);padding:calc(var(--u)*5) calc(var(--u)*4) calc(var(--u)*6);
+  background-color:var(--paper);
+  background-image:var(--toner,none),
+    linear-gradient(90deg,transparent calc(var(--sx,40%) - 1px),rgba(17,17,17,.16) var(--sx,40%),transparent calc(var(--sx,40%) + 1px)),
+    var(--bleed,none);
+  rotate:var(--r,0deg);translate:0 var(--dy,0);display:flex;flex-direction:column;justify-content:space-between;gap:calc(var(--u)*3)}
+.staple{position:absolute;left:calc(var(--u)*2);width:4px;height:44px;background:#D4D4D0;border:1px solid var(--k)}
+.bleed-l{--bleed:linear-gradient(90deg,var(--k) 0 6px,rgba(17,17,17,.55) 6px 9px,transparent 9px)}
+.bleed-t{--bleed:linear-gradient(180deg,var(--k) 0 7px,rgba(17,17,17,.5) 7px 10px,transparent 10px)}
+.bleed-b{--bleed:linear-gradient(0deg,var(--k) 0 6px,rgba(17,17,17,.5) 6px 9px,transparent 9px)}
+.pno{position:absolute;right:calc(var(--u)*3);bottom:calc(var(--u)*2);font:400 var(--s3)/1 var(--hand);width:44px;height:44px;display:grid;place-items:center;border:3px solid var(--k);border-radius:50% 46% 52% 44%}
+
+/* Tape: across the seams and over the scraps */
+.tape{position:absolute;width:96px;height:28px;background:var(--tape);rotate:var(--tr,-8deg);pointer-events:none;
+  clip-path:polygon(0 8%,6% 0,12% 10%,18% 0,82% 0,88% 12%,94% 0,100% 10%,100% 90%,94% 100%,88% 88%,82% 100%,18% 100%,12% 88%,6% 100%,0 92%)}
+.seam{left:-62px;top:var(--st,12%)}
+.seam.lo{top:auto;bottom:14%}
+
+/* Ransom letters (built by JS from the text; the real words stay in a hidden span) */
+.rn{display:inline;line-height:1.25}
+.rn .w>span{display:inline-block;padding:.04em .12em;margin:.04em .02em;line-height:1}
+.rn i{display:inline-block;width:.35em}
+.rn .w{display:inline-block;white-space:nowrap}
+h1{font:400 var(--s5)/1.1 'Arial Black',Impact,sans-serif;text-wrap:balance}
+h2{font:400 var(--s4)/1.15 'Arial Black',Impact,sans-serif;text-wrap:balance}
+
+/* Typewriter strips, cut and pasted */
+.tt{display:inline-block;align-self:flex-start;max-width:100%;background:#FFFFFF;padding:var(--u) calc(var(--u)*1.5);rotate:var(--r,0deg);text-wrap:pretty;
+  clip-path:polygon(0 3%,100% 0,99% 97%,1% 100%)}
+.tt.inv{background:var(--k);color:var(--paper)}
+.hw{font:400 var(--s3)/1.15 var(--hand);rotate:var(--r,-2deg)}
+.small{font:400 var(--s1)/1.4 var(--type)}
+.arrow{width:110px;height:56px;fill:none;stroke:var(--k);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+
+/* Cover contents: the navigation is the cover */
+.toc{display:grid;gap:var(--u)}
+.toc ol{list-style:none;padding:0;display:grid;gap:4px}
+.toc a{display:inline-flex;gap:calc(var(--u)*1.5);align-items:baseline;min-height:36px;font:400 var(--s2)/1.3 var(--hand);text-decoration:none}
+.toc a span{text-decoration:underline 2px;text-underline-offset:4px}
+.toc b{font-weight:400;min-width:3ch}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:var(--u) calc(var(--u)*2);background:var(--k);color:var(--paper);text-decoration:none;font:400 var(--s2)/1.2 var(--type);rotate:var(--r,-1deg);clip-path:polygon(0 4%,100% 0,98% 100%,2% 96%)}
+.cta:hover{background:var(--paper);color:var(--k);outline:3px solid var(--k);outline-offset:-3px}
+.cta:focus-visible{outline:3px dashed var(--paper);outline-offset:-7px}
+
+/* Page 2 */
+.cmds{list-style:none;padding:0;display:grid;gap:calc(var(--u)*3)}
+.cmds li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--u) calc(var(--u)*2)}
+.cmds code{font:400 var(--s4)/1 var(--type)}
+
+/* Page 3: the paste-up */
+.paste{position:relative;display:grid;gap:calc(var(--u)*2)}
+.master{position:relative;background:#FFFFFF;padding:calc(var(--u)*2);border:3px solid var(--k);rotate:-.4deg}
+.master p{font:400 var(--s1)/1.3 var(--type);text-transform:uppercase;letter-spacing:.06em}
+.cols{display:flex;flex-wrap:wrap;gap:var(--u);margin-top:var(--u);min-height:48px;align-items:center}
+.cols>span:not(.slotwrap){font:400 var(--s2)/1 var(--type);padding:var(--u) calc(var(--u)*1.5);border:2px solid var(--k)}
+.slot{display:block;width:104px;height:42px;border:2px dashed transparent}
+.planned .slot{border-color:var(--k)}
+.slotwrap{position:relative}
+.where{position:absolute;left:0;bottom:calc(100% + 60px);white-space:nowrap;font:400 var(--s2)/1 var(--hand);rotate:-3deg;visibility:hidden}
+.planned .where{visibility:visible}
+.margin{display:flex;align-items:center;gap:calc(var(--u)*3);min-height:58px}
+.home{width:104px;height:42px}
+.cut{position:absolute;left:0;top:0;width:104px;height:42px;display:grid;place-items:center;background:#FFFFFF;border:2px solid var(--k);font:400 var(--s2)/1 var(--type);
+  transform-origin:0 0;will-change:transform;z-index:2;clip-path:polygon(0 4%,100% 0,98% 100%,2% 95%)}
+.cut .tape{width:34px;height:16px;top:-6px;opacity:0}
+.cut .tape:first-child{left:-10px;--tr:-28deg}
+.cut .tape:last-child{right:-10px;--tr:24deg}
+.stuck .cut .tape{opacity:1}
+.gone,.stuck .waiting{display:none}
+.stuck .gone{display:inline}
+.cmdbtns{display:flex;flex-wrap:wrap;gap:var(--u) calc(var(--u)*2)}
+.cmdbtns button{font:400 var(--s2)/1 var(--type);min-height:48px;padding:0 calc(var(--u)*2);background:#FFFFFF;color:var(--k);border:3px solid var(--k);cursor:pointer;rotate:var(--r,0deg)}
+.cmdbtns button:nth-child(2){--r:1.5deg}
+.cmdbtns button:nth-child(3){--r:-1deg}
+.cmdbtns button:hover{background:var(--k);color:var(--paper)}
+.status{min-height:3em}
+
+/* Page 4 */
+.dbs{list-style:none;padding:0;display:grid;gap:calc(var(--u)*2);justify-items:start}
+.dbs li{position:relative;font:400 var(--s4)/1 var(--type);padding:var(--u) calc(var(--u)*2);background:#FFFFFF;rotate:var(--r,0deg);clip-path:polygon(0 6%,100% 0,98% 100%,1% 94%)}
+.dbs li:nth-child(1){--r:-3deg}
+.dbs li:nth-child(2){--r:2deg;margin-left:calc(var(--u)*5);background:var(--k);color:var(--paper)}
+.dbs li:nth-child(3){--r:-1deg;margin-left:calc(var(--u)*2)}
+
+/* Page 5: the price is one sentence */
+.sentence{font:400 var(--s3)/1.7 var(--type)}
+.sentence .rn{font:400 var(--s4)/1 'Arial Black',Impact,sans-serif}
+
+@media (max-width:599px){
+  :root{--s4:32px;--s5:40px}
+  .pg{--r:0deg!important;padding:calc(var(--u)*4) calc(var(--u)*3) calc(var(--u)*7)}
+  .seam{left:-44px;width:70px}
+  .cmds code{font-size:var(--s3)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<main id="track" class="track">
+  <div class="view" id="view">
+    <div class="strip" id="strip">
+
+      <section class="pg bleed-l" id="p1" aria-labelledby="t1" style="--r:-1deg;--dy:-8px;--sx:63%">
+        <span class="staple" aria-hidden="true" style="top:22%"></span><span class="staple" aria-hidden="true" style="top:70%"></span>
+        <p class="hw" style="--r:-3deg;font-size:var(--s2)">scroll ↓ and it reads sideways →</p>
+        <h1 id="t1" data-ransom data-seed="11">Driftwood</h1>
+        <p class="tt" style="--r:-1deg">an open-source command-line tool for database migrations.</p>
+        <p class="tt" style="--r:1.2deg">for anyone who looks after a postgres, mysql or sqlite database.</p>
+        <p class="tt inv" style="--r:-.6deg">free. MIT licence.</p>
+        <nav class="toc" aria-label="Contents">
+          <p class="hw" style="--r:-2deg">inside:</p>
+          <ol>
+            <li><a href="#p2"><b>p.2</b><span>three commands</span></a></li>
+            <li><a href="#p3"><b>p.3</b><span>try it</span></a></li>
+            <li><a href="#p4"><b>p.4</b><span>works with</span></a></li>
+            <li><a href="#p5"><b>p.5</b><span>money</span></a></li>
+            <li><a href="#p6"><b>p.6</b><span>get it</span></a></li>
+          </ol>
+        </nav>
+        <p><a class="cta" href="#p6">get it, free →</a></p>
+        <p class="pno" aria-hidden="true">1</p>
+      </section>
+
+      <section class="pg bleed-t" id="p2" aria-labelledby="t2" style="--r:.8deg;--dy:10px;--sx:22%">
+        <span class="tape seam" aria-hidden="true" style="--st:9%;--tr:-6deg"></span><span class="tape seam lo" aria-hidden="true" style="--tr:7deg"></span>
+        <h2 id="t2" data-ransom data-seed="23">3 commands</h2>
+        <ul class="cmds">
+          <li><code class="tt" style="--r:-1deg">$ drift plan</code><span class="hw">← plan it</span></li>
+          <li><code class="tt" style="--r:1deg">$ drift apply</code><span class="hw" style="--r:2deg">← apply it</span></li>
+          <li><code class="tt inv" style="--r:-.5deg">$ drift undo</code><span class="hw" style="--r:-1deg">← changed your mind? undo it</span></li>
+        </ul>
+        <svg class="arrow" viewBox="0 0 110 56" aria-hidden="true" style="rotate:12deg;margin-left:40%"><path d="M6 8 C 30 50, 70 52, 100 30"/><path d="M84 26 L100 30 L92 44"/></svg>
+        <p class="tt" style="--r:1deg">three words for your migrations. type them at a prompt.</p>
+        <p class="pno" aria-hidden="true">2</p>
+      </section>
+
+      <section class="pg" id="p3" aria-labelledby="t3" style="--r:-.4deg;--dy:-4px;--sx:81%">
+        <span class="tape seam" aria-hidden="true" style="--st:18%;--tr:9deg"></span><span class="tape seam lo" aria-hidden="true" style="--tr:-5deg"></span>
+        <h2 id="t3" data-ransom data-seed="37">Try it</h2>
+        <p class="small">a sample table, made up to show the idea. not real output.</p>
+        <div class="paste" id="paste">
+          <div class="master" id="master" role="group" aria-label="Sample table: users">
+            <p>sample table: users</p>
+            <div class="cols"><span>id</span><span>name</span><span class="slotwrap" aria-hidden="true"><span class="slot" id="slot"></span><span class="where">it goes here ↓</span></span></div>
+          </div>
+          <div class="margin"><span class="home" id="home" aria-hidden="true"></span><span class="hw" style="--r:-3deg;font-size:var(--s2)"><span class="waiting">← a new column, cut out and waiting</span><span class="gone">← it was here. undo puts it back</span></span></div>
+          <div class="cut" id="cut" aria-hidden="true"><span class="tape"></span>email<span class="tape"></span></div>
+        </div>
+        <div class="cmdbtns" role="group" aria-label="Run a sample command">
+          <button type="button" data-cmd="plan">drift plan</button>
+          <button type="button" data-cmd="apply">drift apply</button>
+          <button type="button" data-cmd="undo">drift undo</button>
+        </div>
+        <p class="tt status" id="status" role="status" style="--r:.5deg">sample: nothing planned yet.</p>
+        <p class="pno" aria-hidden="true">3</p>
+      </section>
+
+      <section class="pg bleed-b" id="p4" aria-labelledby="t4" style="--r:1.2deg;--dy:12px;--sx:12%">
+        <span class="tape seam" aria-hidden="true" style="--st:6%;--tr:-11deg"></span><span class="tape seam lo" aria-hidden="true" style="--tr:4deg"></span>
+        <h2 id="t4" data-ransom data-seed="41">Works with</h2>
+        <ul class="dbs">
+          <li>postgres</li>
+          <li>mysql</li>
+          <li>sqlite</li>
+        </ul>
+        <svg class="arrow" viewBox="0 0 110 56" aria-hidden="true" style="rotate:-160deg;margin-left:58%"><path d="M6 8 C 30 50, 70 52, 100 30"/><path d="M84 26 L100 30 L92 44"/></svg>
+        <p class="hw" style="--r:-2deg">supported, all three.</p>
+        <p class="pno" aria-hidden="true">4</p>
+      </section>
+
+      <section class="pg bleed-l" id="p5" aria-labelledby="t5" style="--r:-.8deg;--dy:-10px;--sx:54%">
+        <span class="tape seam" aria-hidden="true" style="--st:14%;--tr:5deg"></span><span class="tape seam lo" aria-hidden="true" style="--tr:-9deg"></span>
+        <h2 id="t5" data-ransom data-seed="53">Money</h2>
+        <p class="sentence">the cli is <span data-ransom data-seed="5">free</span> (MIT licence). driftwood cloud is <span data-ransom data-seed="8">free</span> for 3 projects. team is <span data-ransom data-seed="13">$20</span> a seat, a month.</p>
+        <svg class="arrow" viewBox="0 0 110 56" aria-hidden="true" style="rotate:-150deg;margin-left:18%"><path d="M6 8 C 30 50, 70 52, 100 30"/><path d="M84 26 L100 30 L92 44"/></svg>
+        <p class="hw" style="--r:-1.5deg">5 of you on team = <span id="eg">$100</span> a month</p>
+        <p class="small">(illustrative: 5 seats × $20)</p>
+        <p class="pno" aria-hidden="true">5</p>
+      </section>
+
+      <section class="pg bleed-t" id="p6" aria-labelledby="t6" style="--r:.6deg;--dy:6px;--sx:30%">
+        <span class="tape seam" aria-hidden="true" style="--st:10%;--tr:-4deg"></span><span class="tape seam lo" aria-hidden="true" style="--tr:10deg"></span>
+        <h2 id="t6" data-ransom data-seed="61">Get it</h2>
+        <p class="tt" style="--r:-1deg">free and open source. MIT licence.</p>
+        <p><a class="cta" href="#download">get the cli →</a></p>
+        <p><a class="cta" href="#cloud" style="--r:1deg">driftwood cloud, free for 3 projects →</a></p>
+        <nav class="toc" aria-label="Contents, again">
+          <p class="hw" style="--r:2deg;font-size:var(--s2)">back to:</p>
+          <ol>
+            <li><a href="#p1"><b>p.1</b><span>the cover</span></a></li>
+            <li><a href="#p2"><b>p.2</b><span>three commands</span></a></li>
+            <li><a href="#p3"><b>p.3</b><span>try it</span></a></li>
+            <li><a href="#p5"><b>p.5</b><span>money</span></a></li>
+          </ol>
+        </nav>
+        <p class="hw" style="--r:-3deg">photocopy this. pass it on.</p>
+        <p class="pno" aria-hidden="true">6</p>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<script>
+{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const price = seats => seats * 20;
+  console.assert(price(5) === 100, 'price: 5 seats × $20 = $100');
+  $('#eg').textContent = '$' + price(5);
+
+  // Seeded so the cut-outs stay put between visits.
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  // Toner: speckle and drum dust, drawn once and used as the paper's background.
+  {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), r = rng(99);
+    c.width = c.height = 180;
+    for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(17,17,17,${.08 + r() * .3})`; x.beginPath(); x.arc(r() * 180, r() * 180, .3 + r() * 1.1, 0, 7); x.fill(); }
+    for (let i = 0; i < 5; i++) { x.fillStyle = 'rgba(17,17,17,.10)'; x.fillRect(r() * 180, r() * 180, 1 + r() * 18, 1); }
+    document.documentElement.style.setProperty('--toner', `url(${c.toDataURL()})`);
+  }
+
+  // Ransom letters: every letter cut from a different page. No Times, no Comic: those belong to other designs.
+  const FACES = ['"Arial Black",Impact,sans-serif', 'Impact,"Arial Narrow",sans-serif', 'Georgia,serif', '"Courier New",monospace',
+    'Didot,"Bodoni 72","Bodoni MT",Georgia,serif', 'Rockwell,"Roboto Slab",Georgia,serif', 'Futura,"Century Gothic",sans-serif',
+    '"Special Elite",monospace', '"Permanent Marker",cursive', 'Verdana,sans-serif', '"Gill Sans","Gill Sans MT",sans-serif'];
+  for (const el of $$('[data-ransom]')) {
+    const text = el.textContent.trim(), r = rng(+el.dataset.seed || 1);
+    const hid = document.createElement('span'), vis = document.createElement('span');
+    hid.className = 'sr'; hid.textContent = text;
+    vis.className = 'rn'; vis.setAttribute('aria-hidden', 'true');
+    let word = null;
+    for (const ch of text) {
+      if (ch === ' ') { vis.append(document.createElement('i')); word = null; continue; }
+      if (!word) { word = document.createElement('span'); word.className = 'w'; vis.append(word); }
+      const s = document.createElement('span'), pick = r(), bg = pick < .3 ? 'k' : pick < .55 ? 'g' : 'w';
+      s.textContent = r() < .35 ? ch.toLowerCase() : ch.toUpperCase();
+      s.style.fontFamily = FACES[Math.floor(r() * FACES.length)];
+      s.style.fontSize = (.82 + r() * .36).toFixed(2) + 'em';
+      s.style.background = {k: '#111111', g: '#D4D4D0', w: '#FFFFFF'}[bg];
+      s.style.color = bg === 'k' ? '#F2F2F0' : '#111111';
+      s.style.rotate = ((r() - .5) * 12).toFixed(1) + 'deg';
+      s.style.clipPath = `polygon(${(r() * 8).toFixed(0)}% 0,100% ${(r() * 8).toFixed(0)}%,${(92 + r() * 8).toFixed(0)}% 100%,0 ${(92 + r() * 8).toFixed(0)}%)`;
+      word.append(s);
+    }
+    el.textContent = '';
+    el.append(hid, vis);
+  }
+
+  // Pin the strip and let the page's vertical scroll move it sideways.
+  const track = $('#track'), view = $('#view'), strip = $('#strip');
+  let max = 0, top0 = 0;
+  const update = () => { const x = Math.min(max, Math.max(0, scrollY - top0)); strip.style.transform = `translate3d(${-x}px,0,0)`; };
+  const layout = () => {
+    document.documentElement.classList.add('pin');
+    max = Math.max(0, strip.scrollWidth - view.clientWidth);
+    track.style.height = (innerHeight + max) + 'px';
+    top0 = track.getBoundingClientRect().top + scrollY;
+    update();
+  };
+  const xOf = pg => Math.min(max, Math.max(0, pg.offsetLeft - (view.clientWidth - pg.offsetWidth) / 2));
+  const toPage = (pg, smooth) => scrollTo({top: top0 + xOf(pg), behavior: smooth && !reduce ? 'smooth' : 'auto'});
+  let ticking = false;
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); } }, {passive: true});
+  addEventListener('resize', () => { layout(); paste.snap(); });
+  view.addEventListener('scroll', () => { view.scrollLeft = 0; });   // focus can scroll a hidden-overflow box; the window does the moving
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#p"]'), pg = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!pg) return;
+    e.preventDefault();
+    history.replaceState(null, '', '#' + pg.id);
+    toPage(pg, true);
+  });
+  document.addEventListener('focusin', e => {
+    const pg = e.target.closest('.pg');
+    if (!pg) return;
+    const x = scrollY - top0, left = pg.offsetLeft - x, right = left + pg.offsetWidth;
+    if (left < 0 || right > view.clientWidth) toPage(pg, false);
+  });
+  // Left and right arrows turn a page, as well as the usual down keys.
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+    e.preventDefault();
+    scrollBy({top: (e.key === 'ArrowRight' ? 1 : -1) * ($('.pg').offsetWidth + 28), behavior: reduce ? 'auto' : 'smooth'});
+  });
+
+  // Page 3: the paste-up. The cut strip springs between the margin and its slot on a fixed timestep.
+  const paste = (() => {
+    const box = $('#paste'), cut = $('#cut'), master = $('#master'), status = $('#status');
+    const home = $('#home'), slot = $('#slot');
+    const at = el => { const b = box.getBoundingClientRect(), r = el.getBoundingClientRect(); return {x: r.left - b.left, y: r.top - b.top}; };
+    const p = {x: 0, y: 0, a: -4, vx: 0, vy: 0, va: 0};
+    let goal = {x: 0, y: 0, a: -4}, applied = false, running = false, last = 0, acc = 0, visible = true;
+    const K = 170, C = 17, DT = 1 / 120;   // stiffness and damping: settles in about a second
+    const step = s => {
+      for (const [k, v] of [['x', 'vx'], ['y', 'vy'], ['a', 'va']]) { s[v] += (-K * (s[k] - goal[k]) - C * s[v]) * DT; s[k] += s[v] * DT; }
+    };
+    const atRest = s => ['x', 'y', 'a'].every(k => Math.abs(s[k] - goal[k]) < .3) && Math.abs(s.vx) + Math.abs(s.vy) + Math.abs(s.va) < .5;
+    const draw = () => { cut.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.a}deg)`; };
+    const loop = t => {
+      acc += Math.min(.05, (t - last) / 1000); last = t;
+      while (acc >= DT) { step(p); acc -= DT; }
+      draw();
+      if (atRest(p) || !visible) { running = false; if (atRest(p)) Object.assign(p, goal, {vx: 0, vy: 0, va: 0}), draw(); return; }
+      requestAnimationFrame(loop);
+    };
+    const run = () => { if (reduce) { Object.assign(p, goal, {vx: 0, vy: 0, va: 0}); draw(); return; } if (!running) { running = true; last = performance.now(); acc = 0; requestAnimationFrame(loop); } };
+    const target = () => applied ? {...at(slot), a: 0} : {...at(home), a: -4};
+    const snap = () => { goal = target(); Object.assign(p, goal, {vx: 0, vy: 0, va: 0}); draw(); };
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !atRest(p)) run(); }).observe(box);
+
+    // Self-check: from any start the spring comes to rest inside three simulated seconds.
+    {
+      const save = goal; goal = {x: 200, y: -80, a: 0};
+      const s = {x: 0, y: 0, a: -4, vx: 0, vy: -300, va: 400}; let n = 0;
+      while (!atRest(s) && n < 360) { step(s); n++; }
+      console.assert(atRest(s), 'paste-up spring settles within 3 s');
+      goal = save;
+    }
+
+    const say = t => { status.textContent = 'sample: ' + t; };
+    box.parentElement.querySelector('.cmdbtns').addEventListener('click', e => {
+      const b = e.target.closest('button[data-cmd]');
+      if (!b) return;
+      const cmd = b.dataset.cmd;
+      if (cmd === 'plan') {
+        master.parentElement.classList.toggle('planned', !applied);
+        say(applied ? 'email is already pasted in. nothing new to plan.' : 'plan: add the column email to users.');
+      } else if (cmd === 'apply') {
+        if (applied) return say('already applied.');
+        applied = true; master.parentElement.classList.remove('planned'); box.classList.add('stuck');
+        goal = target(); p.vy -= 260; run();
+        say('applied. email is pasted into users.');
+      } else {
+        if (!applied) return say('nothing to undo.');
+        applied = false; box.classList.remove('stuck');
+        goal = target(); p.va = 520; p.vy = -380; run();   // peel: a kick up and a twist, then back to the margin
+        say('undone. email is peeled off again.');
+      }
+    });
+    return {snap};
+  })();
+
+  layout();
+  paste.snap();
+  if (document.fonts) document.fonts.ready.then(() => { layout(); paste.snap(); });
+  const start = location.hash && document.getElementById(location.hash.slice(1));
+  if (start && start.classList.contains('pg')) toPage(start, false);
+}
+</script>
+</body>
+</html>

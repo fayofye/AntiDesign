@@ -69,18 +69,20 @@ Working, self-contained demos in `elements/`, for the agent to re-cut to each pr
 
 ## Library
 
-Smaller parts in `library/`: 90 numbered specimens on six pages, each a working mechanism with its own typeface and palette. None of them is a gradient pill, a fade-up on scroll or a centred headline with two buttons.
+Smaller parts in `library/`: 112 numbered specimens on eight pages, each a working mechanism with its own typeface and palette. None of them is a gradient pill, a fade-up on scroll or a centred headline with two buttons.
 
 | Page | Specimens | Examples |
 |---|---|---|
 | `buttons.html` | 17 | A rubber stamp that inks itself, a ticket stub that tears off, a fuse you hold to burn, a safety cover you lift before you publish |
 | `motion.html` | 19 | An odometer, a split-flap headline, words that fall and pile up, a pen plotter, an aperture iris, a thermal receipt fed by scroll |
+| `scroll.html` | 10 | A page that tilts back into a 3D floor, cards that pinch like a genie, a tunnel that stretches to warp speed, cursors that build the section, shadows that swing like a sundial's |
+| `physics.html` | 12 | A liquid that reveals a second picture, objects you knock around, a word that scatters into particles, a sign on a rope, falling sand, a balance that tips |
 | `heroes.html` | 13 | A newspaper front page, a crossword, an exploded diagram, a tape measure, a tide chart, a transit line |
 | `type.html` | 20 | Letters that melt with the year, a chart inside a sentence, a scannable barcode, words redacted until clicked, text on a spiral |
 | `layouts.html` | 10 | One working skeleton per strange reading direction: sideways, columns right to left, bottom to top, zoom to read, a ring, a book whose pages turn |
 | `textures.html` | 11 | Halftone and engraved hatching that follow tone, CRT scanlines, torn paper, dither, crop marks, a baseline grid, duotone for the product's own photos |
 
-The agent doesn't pick from them by taste. Layouts and textures are named by the rolled trait; for the rest it rolls for one and re-cuts it to the product:
+The agent doesn't pick from them by taste. Some rolled options name their specimen (a reading direction, a texture, a motion); for the rest it rolls for one and re-cuts it to the product:
 
 ```bash
 python3 scripts/roll.py --library heroes

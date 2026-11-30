@@ -1,6 +1,6 @@
 # Guide for agents working on this repo
 
-AntiDesign (skill id `antidesign`) is an agent skill: `SKILL.md` is the prompt, `scripts/roll.py` rolls designs and movements, `scripts/skeleton.py` strips a page to its shape for the skeleton test, `elements/` holds self-contained demo pages and `references/elements.md` says when to use them. `library/` holds smaller specimens (buttons, motion, heroes, type, layouts, textures) listed in `references/library.md`. `evals/` holds test briefs and a rubric. There is no build step.
+AntiDesign (skill id `antidesign`) is an agent skill: `SKILL.md` is the prompt, `scripts/roll.py` rolls designs and movements, `scripts/skeleton.py` strips a page to its shape for the skeleton test, `elements/` holds self-contained demo pages and `references/elements.md` says when to use them. `library/` holds smaller specimens (buttons, motion, scroll, physics, heroes, type, layouts, textures) listed in `references/library.md`. `evals/` holds test briefs and a rubric. There is no build step.
 
 ## Keep it portable
 

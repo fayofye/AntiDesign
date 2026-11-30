@@ -1,9 +1,9 @@
 ---
 name: antidesign
-description: Design web pages that break the conventions an AI model reaches for by default. Use when someone asks for an unconventional, unexpected, experimental or "not AI-looking" website, landing page or UI; when a serious product (a bank, a law firm, B2B software) needs a page that is distinctive but still credible; when they say designs look templated, safe or alike; when they ask for designs you would not make on your own; or when they want buttons, animations, heroes, layouts, textures or type that are not the usual.
+description: Design web pages that break the conventions an AI model reaches for by default. Use when someone asks for an unconventional, unexpected, experimental or "not AI-looking" website, landing page or UI; when a serious product (a bank, a law firm, B2B software) needs a page that is distinctive but still credible; when they say designs look templated, safe or alike; when they ask for designs you would not make on your own; or when they want buttons, animations, scroll effects, physics, heroes, layouts, textures or type that are not the usual.
 license: MIT
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # AntiDesign
@@ -35,7 +35,7 @@ Where a line names two defaults ("or"), the design must avoid both. This skill's
 - **Loud** is strange on purpose: games, odd reading directions, display faces, clashing colour.
 - **Quiet** is unusual but credible: a strict grid broken once, a datasheet, an annual report, one spot colour. Quiet is not the default in disguise; it breaks as many traits as loud does.
 
-Take the tone the user asks for. Otherwise go quiet for products that hold money, health, law or a buyer's job, and loud for the rest; in a batch of three or more, give at least one design the other tone.
+Take the tone the user asks for as the batch's main tone; otherwise go quiet for products that hold money, health, law or a buyer's job, and loud for the rest. In a batch of three or more, give at least one design the other tone, unless the user says every design must be in one tone.
 
 If the product already has a brand (a logo, colours, typefaces), those traits are locked: build them from the brand, pass them to the roll with `--keep` (for example `--keep colour,type`), and never let a move override them.
 
@@ -55,7 +55,7 @@ In one batch, no choice appears in two designs, rolled or your own, and near-dup
 
 `elements/` holds working, self-contained demos: a 3D liquid shader with 180 models, banknote security print, neon with a counting number, copy that flows along a data line, a commentary quiz, a slot machine and a money map. Read `references/elements.md` when a design needs one. Elements are optional, and most designs need none. When you use one: at most one per design, never the same one twice in a batch, and always re-cut to the product (its copy, numbers and colours).
 
-`library/` holds smaller parts as numbered specimens on six pages: buttons, motion, heroes, type, layouts and textures; `references/library.md` lists them. Layouts and textures follow the trait: when a rolled reading direction or texture names a specimen, open that one, since it already handles phones, keyboards and reduced motion. For the other pages, never pick a specimen by taste: run `python3 scripts/roll.py --library <page>` (`--count N` for a batch, which never repeats) and build what it rolls. Take at most one specimen from each page per design, and never ship one as it stands: change its copy, colours and type to the product's, so it reads as part of that page and not as a sticker on it.
+`library/` holds smaller parts as numbered specimens on eight pages: buttons, motion, scroll, physics, heroes, type, layouts and textures; `references/library.md` lists them. When a rolled option names a specimen (a reading direction, a texture, a motion), open that one, since it already handles phones, keyboards and reduced motion. For the other pages, never pick a specimen by taste: run `python3 scripts/roll.py --library <page>` (`--count N` for a batch, which never repeats) and build what it rolls. Take at most one specimen from each page per design, and never ship one as it stands: change its copy, colours and type to the product's, so it reads as part of that page and not as a sticker on it.
 
 ## 5. The safe-table trap
 
@@ -76,6 +76,7 @@ Strange reads as intentional when everything around the break is strict.
 - **System.** At most five type sizes on one scale. One spacing unit, every gap a multiple of it. At most four colours, each with one job (ground, ink, accent, signal). A grid even where the page breaks it: a break only reads against something.
 - **Detail.** Tabular figures for money and tables. Real quotes, dashes and ×. Body lines of 45 to 75 characters; `text-wrap: balance` on headings, `pretty` on paragraphs. The small print, captions, serials and edges get the care the hero gets.
 - **Images.** Use the product's own photos and screenshots, treated so they share the page's colours and texture (duotone, halftone, dither, hard crops: `library/textures.html`), or draw in SVG. No stock people at laptops, no generated faces, no empty gradient where an image should be.
+- **Behaviour.** One signature behaviour per page, taken from the product's world (sand for a deadline, a balance for a comparison), never added as decoration: the effects award sites share (liquid reveals, 3D flythroughs, particle portraits) are a default of their own. Give it real physics: a fixed timestep, damping so it settles within a second or two, and a loop that stops at rest and off screen. Never take over the wheel or trap the scroll. The content reads in full without the effect, touch gets what the cursor gets, keys get an equivalent, and reduced motion shows the settled state.
 - **Five-second test.** At 390px, the first screen says what the product is, who it is for and what to do next, in words a visitor reads without touching anything.
 
 ## 8. Prove it broke

@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AntiDesign library: physics</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:wght@400;700&family=Brygada+1918:wght@400..700&family=Coiny&family=Federo&family=Fanwood+Text:ital@0;1&family=Gasoek+One&family=Grenze+Gotisch:wght@400..900&family=Jersey+10&family=Rubik+Wet+Paint&family=Schibsted+Grotesk:wght@400..900&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+/* Shell: the gallery around the specimens. Not part of any specimen; never copy it. */
+body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,system-ui,sans-serif}
+.shell{max-width:1240px;margin:0 auto;padding:32px 16px 96px}
+.shell>h1{margin:0;font-size:24px}
+.shell>p{margin:4px 0 0;max-width:70ch}
+.index{display:flex;flex-wrap:wrap;gap:6px 16px;margin:20px 0 36px;padding:0;list-style:none;font-size:14px}
+.index a{color:#141414}
+.spec{margin:0 0 40px;border:2px solid #141414;background:#FFFFFF;scroll-margin-top:16px}
+.spec>header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;padding:10px 14px;border-bottom:2px solid #141414;font-size:14px}
+.spec>header h2{margin:0;font-size:16px}
+.spec>header code{font:600 13px ui-monospace,monospace;background:#141414;color:#FFFFFF;padding:2px 6px}
+.spec>header p{margin:0;flex:1 1 320px}
+.stage{position:relative;min-height:360px;display:grid;place-items:center;padding:48px 20px;overflow:hidden;box-sizing:border-box}
+.replay{position:absolute;top:10px;right:10px;font:600 13px ui-sans-serif,system-ui,sans-serif;padding:8px 12px;min-height:40px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.replay:focus-visible,.index a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* phy-01 Liquid reveal (Rubik Wet Paint) */
+#phy-01 .p01{width:100%;max-width:760px;display:grid;gap:12px}
+#phy-01 h3{margin:0;font:400 clamp(34px,7vw,64px)/1 'Rubik Wet Paint',Impact,sans-serif;color:#3E4A12}
+#phy-01 .p01-sub{margin:0;max-width:60ch;font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
+#phy-01 canvas{display:block;width:100%;aspect-ratio:16/9;min-height:220px;border:2px solid #2B2118;background:#7C8B2E;touch-action:pan-y;cursor:crosshair}
+#phy-01 .p01-ctl{display:flex;flex-wrap:wrap;gap:8px}
+#phy-01 button{min-height:40px;padding:8px 14px;border:2px solid #2B2118;background:#FFFDF7;color:#2B2118;font:700 14px ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+#phy-01 button:focus-visible{outline:3px solid #3E4A12;outline-offset:3px}
+#phy-01 small{font:12px/1.5 ui-monospace,monospace}
+/* phy-02 Knock them around (Gasoek One) */
+#phy-02 .p02{width:100%;max-width:760px;display:grid;gap:12px}
+#phy-02 h3{margin:0;font:400 clamp(30px,6vw,54px)/1 'Gasoek One',Impact,sans-serif;letter-spacing:.01em}
+#phy-02 .p02-sub{margin:0;max-width:60ch;font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
+#phy-02 canvas{display:block;width:100%;aspect-ratio:16/9;min-height:240px;border:2px solid #F1EEE6;background:#D9C49C;touch-action:pan-y;cursor:pointer}
+#phy-02 .p02-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#phy-02 button{min-height:40px;padding:8px 14px;border:2px solid #F1EEE6;background:transparent;color:#F1EEE6;font:700 14px ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+#phy-02 button:focus-visible{outline:3px solid #D0A83F;outline-offset:3px}
+#phy-02 .p02-fin{font:700 14px ui-monospace,monospace}
+#phy-02 small{font:12px/1.5 ui-monospace,monospace}
+/* phy-03 Particle scatter (Alfa Slab One) */
+#phy-03 .p03{width:100%;max-width:820px;display:grid;gap:12px}
+#phy-03 .p03-kick{margin:0;font:400 clamp(16px,2.4vw,20px)/1.3 'Alfa Slab One',Georgia,serif;letter-spacing:.02em}
+#phy-03 canvas{display:block;width:100%;aspect-ratio:12/5;min-height:170px;touch-action:pan-y}
+#phy-03 .p03-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#phy-03 button{min-height:40px;padding:8px 16px;border:2px solid #F3E7CF;background:transparent;color:#F3E7CF;font:400 15px 'Alfa Slab One',Georgia,serif;cursor:pointer}
+#phy-03 button:focus-visible{outline:3px solid #F3E7CF;outline-offset:3px}
+#phy-03 .p03-n{font:13px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#phy-03 small{font:12px/1.5 ui-monospace,monospace}
+/* phy-04 Hanging sign (Grenze Gotisch) */
+#phy-04 .p04{position:relative;width:100%;max-width:760px;height:400px}
+#phy-04 canvas{position:absolute;inset:0;width:100%;height:100%}
+#phy-04 .p04-sign{position:absolute;left:0;top:0;box-sizing:border-box;width:240px;height:124px;display:grid;place-content:center;gap:6px;padding:8px;text-align:center;background:#F1E4C8;color:#2A1B12;border:3px solid #2A1B12;box-shadow:inset 0 0 0 5px #F1E4C8,inset 0 0 0 7px #2A1B12;font-family:'Grenze Gotisch',Georgia,serif;transform-origin:50% 0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#phy-04 .p04-sign b{font-size:36px;font-weight:700;line-height:1}
+#phy-04 .p04-sign span{font-size:18px;line-height:1.1}
+#phy-04 .p04-sign:focus-visible{outline:3px solid #F2B84B;outline-offset:4px}
+#phy-04 .p04-cap{position:absolute;left:0;right:0;bottom:0;margin:0;font:12px/1.5 ui-monospace,monospace}
+@media (max-width:599px){#phy-04 .p04{height:380px}#phy-04 .p04-sign{width:190px;height:106px}#phy-04 .p04-sign b{font-size:28px}#phy-04 .p04-sign span{font-size:16px}}
+/* phy-05 String curtain (Coiny) */
+#phy-05 .p05{width:100%;max-width:760px;display:grid;gap:12px}
+#phy-05 .p05-scene{position:relative;height:340px}
+#phy-05 .p05-back{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:0 24px;text-align:center}
+#phy-05 h3{margin:0;font:400 clamp(32px,6vw,56px)/1 Coiny,'Arial Rounded MT Bold',sans-serif;color:#E8B23A}
+#phy-05 .p05-back p{margin:0 auto;max-width:34ch;font:400 18px/1.4 Coiny,'Arial Rounded MT Bold',sans-serif}
+#phy-05 .p05-back .p05-small{font:13px/1.4 ui-monospace,monospace}
+#phy-05 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#phy-05 .p05-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#phy-05 button{min-height:40px;padding:8px 14px;border:2px solid #F2E3C0;background:transparent;color:#F2E3C0;font:400 15px Coiny,'Arial Rounded MT Bold',sans-serif;cursor:pointer}
+#phy-05 button[aria-pressed=true]{background:#F2E3C0;color:#2B1A12}
+#phy-05 button:focus-visible{outline:3px solid #E8B23A;outline-offset:3px}
+#phy-05 small{font:12px/1.5 ui-monospace,monospace}
+/* phy-06 Water ripple (Federo) */
+#phy-06 .p06{width:100%;max-width:760px;display:grid;gap:12px}
+#phy-06 h3{margin:0;font:400 clamp(32px,6vw,58px)/1 Federo,Georgia,serif;letter-spacing:.03em}
+#phy-06 .p06-sub{margin:0;max-width:60ch;font:15px/1.5 Georgia,serif}
+#phy-06 canvas{display:block;width:100%;aspect-ratio:16/9;min-height:220px;border:6px solid #F4F1E6;box-sizing:border-box;background:#2E8DB3;touch-action:pan-y;cursor:crosshair}
+#phy-06 button{justify-self:start;min-height:40px;padding:8px 14px;border:2px solid #F4F1E6;background:transparent;color:#F4F1E6;font:400 16px Federo,Georgia,serif;cursor:pointer}
+#phy-06 button:focus-visible{outline:3px solid #F4F1E6;outline-offset:3px}
+#phy-06 small{font:12px/1.5 ui-monospace,monospace}
+/* phy-07 Falling sand (Jersey 10) */
+#phy-07 .p07{width:100%;max-width:760px;display:grid;grid-template-columns:1fr 240px;gap:20px 32px;align-items:center}
+#phy-07 h3{margin:0;font:400 clamp(56px,10vw,88px)/.9 'Jersey 10','Courier New',monospace}
+#phy-07 .p07-text p{margin:10px 0;max-width:34ch;font:400 22px/1.2 'Jersey 10','Courier New',monospace}
+#phy-07 .p07-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+#phy-07 button{min-height:40px;padding:6px 12px;border:2px solid #F5E4B8;background:transparent;color:#F5E4B8;font:400 20px/1 'Jersey 10','Courier New',monospace;cursor:pointer}
+#phy-07 button:focus-visible{outline:3px solid #F0D9A0;outline-offset:3px}
+#phy-07 small{display:block;font:12px/1.5 ui-monospace,monospace}
+#phy-07 canvas{display:block;width:240px;height:336px;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+@media (max-width:599px){#phy-07 .p07{grid-template-columns:1fr;justify-items:center}#phy-07 .p07-text{justify-self:stretch}}
+/* phy-08 Flock (Fanwood Text) */
+#phy-08 .p08{width:100%;max-width:760px;display:grid;gap:12px}
+#phy-08 h3{margin:0;font:400 clamp(36px,7vw,64px)/1 'Fanwood Text',Georgia,serif}
+#phy-08 .p08-sub{margin:0;max-width:62ch;font:17px/1.5 'Fanwood Text',Georgia,serif}
+#phy-08 canvas{display:block;width:100%;aspect-ratio:16/9;min-height:240px;background:#B9876A;touch-action:pan-y}
+#phy-08 button{justify-self:start;min-height:40px;padding:8px 14px;border:1px solid #2A2233;background:transparent;color:#2A2233;font:italic 400 18px 'Fanwood Text',Georgia,serif;cursor:pointer}
+#phy-08 button:focus-visible{outline:3px solid #2A2233;outline-offset:3px}
+#phy-08 small{font:12px/1.5 ui-monospace,monospace}
+/* phy-09 Iron filings (Schibsted Grotesk) */
+#phy-09 .p09{width:100%;max-width:760px;display:grid;gap:10px}
+#phy-09 .p09-kick{margin:0;font:600 13px/1.4 'Schibsted Grotesk',Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#phy-09 h3{margin:0 0 6px;font:500 clamp(24px,4vw,36px)/1.15 'Schibsted Grotesk',Helvetica,Arial,sans-serif;letter-spacing:-.01em}
+#phy-09 canvas{display:block;width:100%;aspect-ratio:2/1;min-height:220px;border-top:1px solid #25292D;border-bottom:1px solid #25292D;touch-action:pan-y;cursor:none}
+#phy-09 canvas:focus-visible{outline:3px solid #B23A2E;outline-offset:3px}
+#phy-09 .p09-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#phy-09 button{min-height:40px;padding:8px 14px;border:1px solid #25292D;background:transparent;color:#25292D;font:500 14px 'Schibsted Grotesk',Helvetica,Arial,sans-serif;cursor:pointer}
+#phy-09 button:focus-visible{outline:3px solid #B23A2E;outline-offset:3px}
+#phy-09 small{font:12px/1.5 ui-monospace,monospace}
+/* phy-10 Toss the cards (Yeseva One) */
+#phy-10 .p10{width:100%;max-width:820px;display:grid;gap:12px}
+#phy-10 .p10-table{position:relative;height:420px;border:2px solid #F6EEDC;overflow:hidden}
+#phy-10 .p10-card{position:absolute;left:0;top:0;box-sizing:border-box;width:210px;height:136px;display:grid;align-content:space-between;padding:12px 14px;background:#F6EEDC;color:#1F1A17;border:1px solid #CDBF9F;box-shadow:3px 4px 0 #1A3A31;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#phy-10 .p10-card i{font:700 12px/1 ui-monospace,monospace;font-style:normal;letter-spacing:.1em;color:#8C2F1E}
+#phy-10 .p10-card b{font:400 20px/1.15 'Yeseva One',Georgia,serif}
+#phy-10 .p10-card:focus-visible{outline:3px solid #F2C14E;outline-offset:3px}
+#phy-10 .p10-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#phy-10 button{min-height:40px;padding:8px 14px;border:2px solid #F6EEDC;background:transparent;color:#F6EEDC;font:400 16px 'Yeseva One',Georgia,serif;cursor:pointer}
+#phy-10 button:focus-visible{outline:3px solid #F2C14E;outline-offset:3px}
+#phy-10 small{flex:1 1 280px;font:12px/1.5 ui-monospace,monospace}
+@media (max-width:599px){#phy-10 .p10-card{width:156px;height:104px;padding:9px 10px}#phy-10 .p10-card b{font-size:16px}}
+/* phy-11 Balance scale (Brygada 1918) */
+#phy-11 .p11{width:100%;max-width:760px;display:grid;gap:10px}
+#phy-11 h3{margin:0;font:600 clamp(28px,5vw,44px)/1.1 'Brygada 1918',Georgia,serif}
+#phy-11 .p11-sub{margin:0;max-width:62ch;font:16px/1.5 'Brygada 1918',Georgia,serif}
+#phy-11 canvas{display:block;width:100%;aspect-ratio:16/9;min-height:300px}
+#phy-11 .p11-ctl{display:flex;flex-wrap:wrap;gap:8px}
+#phy-11 button{min-height:40px;padding:8px 14px;border:1px solid #2D2A26;background:#FFFFFF;color:#2D2A26;font:500 15px 'Brygada 1918',Georgia,serif;cursor:pointer}
+#phy-11 button:focus-visible{outline:3px solid #2F5D8A;outline-offset:3px}
+#phy-11 .p11-out{margin:0;font:16px/1.5 'Brygada 1918',Georgia,serif;font-variant-numeric:tabular-nums}
+#phy-11 small{font:12px/1.5 ui-monospace,monospace}
+/* phy-12 Rubber-band list (Atkinson Hyperlegible) */
+#phy-12 .p12{width:100%;max-width:520px;display:grid;gap:12px;font-family:'Atkinson Hyperlegible',Verdana,sans-serif}
+#phy-12 h3{margin:0;font:700 clamp(28px,5vw,40px)/1.1 'Atkinson Hyperlegible',Verdana,sans-serif}
+#phy-12 .p12-sub{margin:0;font:16px/1.5 'Atkinson Hyperlegible',Verdana,sans-serif}
+#phy-12 .p12-frame{position:relative;background:#EEF3F6;border:2px solid #12355B}
+#phy-12 .p12-peek{position:absolute;left:0;right:0;margin:0;padding:12px 14px;font:700 13px/1.4 'Atkinson Hyperlegible',Verdana,sans-serif}
+#phy-12 .p12-top{top:0}
+#phy-12 .p12-bot{bottom:0}
+#phy-12 .p12-box{position:relative;height:300px;overflow-y:auto;overscroll-behavior:contain}
+#phy-12 .p12-box:focus-visible{outline:3px solid #12355B;outline-offset:3px}
+#phy-12 ol{margin:0;padding:0;list-style:none}
+#phy-12 li{display:grid;grid-template-columns:5ch 1fr auto;gap:12px;align-items:center;padding:12px 14px;background:#FFFFFF;border-bottom:1px solid #B9C9D4;font:17px/1.3 'Atkinson Hyperlegible',Verdana,sans-serif}
+#phy-12 time{font-weight:700;font-variant-numeric:tabular-nums}
+#phy-12 li b{padding:2px 8px;background:#F2C230;color:#12355B;font-size:12px}
+#phy-12 small{font:12px/1.5 ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main class="shell">
+<h1>Physics</h1>
+<p>Specimens to re-cut, never to ship as they are: change the copy, colours and type to the product's own. Each is a small simulation in plain canvas or DOM with a fixed time step and enough damping to settle; its loop stops when nothing moves, when it scrolls off screen or when the tab is hidden. Roll one with <code>python3 scripts/roll.py --library physics</code>.</p>
+<ul class="index"><li><a href="#phy-01">phy-01 Liquid reveal</a></li><li><a href="#phy-02">phy-02 Knock them around</a></li><li><a href="#phy-03">phy-03 Particle scatter</a></li><li><a href="#phy-04">phy-04 Hanging sign</a></li><li><a href="#phy-05">phy-05 String curtain</a></li><li><a href="#phy-06">phy-06 Water ripple</a></li><li><a href="#phy-07">phy-07 Falling sand</a></li><li><a href="#phy-08">phy-08 Flock</a></li><li><a href="#phy-09">phy-09 Iron filings</a></li><li><a href="#phy-10">phy-10 Toss the cards</a></li><li><a href="#phy-11">phy-11 Balance scale</a></li><li><a href="#phy-12">phy-12 Rubber-band list</a></li></ul>
+
+<article class="spec" id="phy-01" data-name="Liquid reveal">
+<header><h2><code>phy-01</code> Liquid reveal</h2><p><b>Use it when:</b> the product takes one layer off another: a stripper, a cleaner, a restorer, any before and after. <b>Change:</b> both pictures, the brush size, how fast it heals.</p></header>
+<div class="stage" style="background:#EFE8DA;color:#2B2118">
+  <div class="p01">
+    <h3>Stripwell</h3>
+    <p class="p01-sub">A sample paint stripper. Move across the door to stir the old green off; it creeps back in a few seconds.</p>
+    <canvas role="img" aria-label="A door panel painted avocado green. Stirring the cursor across it wipes the paint away in swirls and shows bare oak grain underneath; the paint flows back after a few seconds."></canvas>
+    <div class="p01-ctl"><button type="button" data-act="stir">Stir</button><button type="button" data-act="repaint">Repaint</button></div>
+    <small>Both pictures are drawn in code. Rubik Wet Paint · OFL · fallback Impact.</small>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-02" data-name="Knock them around">
+<header><h2><code>phy-02</code> Knock them around</h2><p><b>Use it when:</b> the product is a pile of small physical things: parts, sweets, tiles, toys. <b>Change:</b> the shapes, their finishes, gravity and bounce.</p></header>
+<div class="stage" style="background:#1F2A2E;color:#F1EEE6">
+  <div class="p02">
+    <h3>Thread &amp; Hex</h3>
+    <p class="p02-sub">A sample fastener shop. Sweep through the tray to knock the stock about; each click changes the finish.</p>
+    <canvas role="img" aria-label="A pegboard tray of hex nuts and washers that tumble under gravity. Moving the cursor through them shoves them with its speed; clicking changes their finish."></canvas>
+    <div class="p02-ctl"><button type="button" data-act="shove">Shove</button><button type="button" data-act="finish">Change finish</button><span class="p02-fin" aria-live="polite">Finish: zinc</span></div>
+    <small>Gasoek One · OFL · fallback Impact.</small>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-03" data-name="Particle scatter">
+<header><h2><code>phy-03</code> Particle scatter</h2><p><b>Use it when:</b> the product is made of something fine: flour, sand, pollen, data points, a crowd. <b>Change:</b> the word or shape, the grain colour, the push and the spring.</p></header>
+<div class="stage" style="background:#2A1E16;color:#F3E7CF">
+  <div class="p03">
+    <p class="p03-kick">Millstone · a sample stone-ground flour mill</p>
+    <canvas role="img" aria-label="The word MILLED drawn in a few thousand grains of flour. The grains blow away from the cursor and drift back into the letters."></canvas>
+    <div class="p03-ctl"><button type="button">Scatter</button><span class="p03-n"></span></div>
+    <small>The grains are sampled from the word drawn off screen. Alfa Slab One · OFL · fallback Georgia.</small>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-04" data-name="Hanging sign">
+<header><h2><code>phy-04</code> Hanging sign</h2><p><b>Use it when:</b> a shop, a pub or a workshop has opening hours worth a sign. <b>Change:</b> the sign's words and board, rope length, the bracket.</p></header>
+<div class="stage" style="background:#1C2A23;color:#F1E4C8">
+  <div class="p04">
+    <canvas aria-hidden="true"></canvas>
+    <div class="p04-sign" tabindex="0" role="button" aria-label="Shop sign: The Last and Awl, open Tuesday to Saturday, 9 to 5 (sample hours). Drag or throw it; Enter or the arrow keys swing it."><b>The Last &amp; Awl</b><span>Open · Tue–Sat · 9 to 5</span></div>
+    <p class="p04-cap">A sample cobbler's sign on two ropes: drag it, throw it, let it settle. The hours are a sample. Grenze Gotisch · OFL · fallback Georgia.</p>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-05" data-name="String curtain">
+<header><h2><code>phy-05</code> String curtain</h2><p><b>Use it when:</b> something sits behind a doorway: a back room, a members' area, a launch. <b>Change:</b> the bead colours, string count, what is behind it.</p></header>
+<div class="stage" style="background:#2B1A12;color:#F2E3C0">
+  <div class="p05">
+    <div class="p05-scene">
+      <div class="p05-back">
+        <h3>Back Room Records</h3>
+        <p>Behind the curtain: three listening decks, free for twenty minutes each.</p>
+        <p class="p05-small">A sample record shop.</p>
+      </div>
+      <canvas role="img" aria-label="A bead curtain of orange, mustard, brown and cream strings hanging over the text. The cursor parts the strings and they sway back together."></canvas>
+    </div>
+    <div class="p05-ctl"><button type="button" aria-pressed="false">Tie the curtain back</button><small>Coiny · OFL · fallback Arial Rounded MT Bold.</small></div>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-06" data-name="Water ripple">
+<header><h2><code>phy-06</code> Water ripple</h2><p><b>Use it when:</b> water, glass or anything seen through a surface: a pool, a spa, a drink. <b>Change:</b> what lies under the water, the damping, the drop size.</p></header>
+<div class="stage" style="background:#0E3B5C;color:#F4F1E6">
+  <div class="p06">
+    <h3>Southgate Lido</h3>
+    <p class="p06-sub">A sample open-air pool. Trail the cursor through the water; click to drop a pebble.</p>
+    <canvas role="img" aria-label="Looking down through the water of an open-air pool at the painted floor: tiles, a lane stripe and the words DEEP END 2.4 m (a sample depth). Moving the cursor sends out ripples that bend the painted floor."></canvas>
+    <button type="button">Drop a pebble</button>
+    <small>The floor is drawn in code. Federo · OFL · fallback Georgia.</small>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-07" data-name="Falling sand">
+<header><h2><code>phy-07</code> Falling sand</h2><p><b>Use it when:</b> time, quantity or filling up is the story: a timer, a quota, a deadline. <b>Change:</b> the vessel's shape, grain colours, how much it holds.</p></header>
+<div class="stage" style="background:#3B2416;color:#F5E4B8">
+  <div class="p07">
+    <div class="p07-text">
+      <h3>Löyly</h3>
+      <p>A sample public sauna. One turn of the glass is a fifteen-minute round.</p>
+      <div class="p07-ctl"><button type="button" data-act="turn">Turn the glass</button><button type="button" data-act="pour">Pour a handful</button><button type="button" data-act="reset">Reset</button></div>
+      <small>Hover or press inside the glass to pour more sand. Jersey 10 · OFL · fallback Courier New.</small>
+    </div>
+    <canvas width="80" height="112" role="img" aria-label="An hourglass with pine ends. Sand falls through the narrow neck and piles up in the lower bulb."></canvas>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-08" data-name="Flock">
+<header><h2><code>phy-08</code> Flock</h2><p><b>Use it when:</b> a crowd, a community or a migration is the product. <b>Change:</b> the creatures, where they roost, the flocking weights.</p></header>
+<div class="stage" style="background:#EDE6DA;color:#2A2233">
+  <div class="p08">
+    <h3>Fen Walks</h3>
+    <p class="p08-sub"><i>Sample dusk walks to watch the starlings come in.</i> Move near the birds on the wires to put them up; they wheel about and settle again.</p>
+    <canvas role="img" aria-label="Starlings sitting on two telephone wires against a dusk sky. Moving the cursor near them puts them up in a flock that wheels about, avoids the cursor and settles back onto the wires."></canvas>
+    <button type="button">Startle the flock</button>
+    <small>Fanwood Text · OFL · fallback Georgia.</small>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-09" data-name="Iron filings">
+<header><h2><code>phy-09</code> Iron filings</h2><p><b>Use it when:</b> a quiet page for engineering, sensing or anything with a field. <b>Change:</b> the mark length and spacing, the field's reach.</p></header>
+<div class="stage" style="background:#F4F2EC;color:#25292D">
+  <div class="p09">
+    <p class="p09-kick">Ferrite &amp; Field · sample magnetic position sensors</p>
+    <h3>Where the field goes, the filings follow.</h3>
+    <canvas role="img" tabindex="0" aria-label="A sheet of paper scattered with iron filings, and a small bar magnet that follows the cursor. Filings near the magnet turn to trace its field lines; far ones stay where they lie. Focus the sheet and use the arrow keys to move the magnet."></canvas>
+    <div class="p09-ctl"><button type="button">Shake the paper</button><small>Schibsted Grotesk · OFL · fallback Helvetica.</small></div>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-10" data-name="Toss the cards">
+<header><h2><code>phy-10</code> Toss the cards</h2><p><b>Use it when:</b> a handful of short things to browse: postcards, recipes, products, team notes. <b>Change:</b> the card copy and size, the table, friction.</p></header>
+<div class="stage" style="background:#2F5D50;color:#F6EEDC">
+  <div class="p10">
+    <div class="p10-table">
+      <div class="p10-card" tabindex="0" aria-describedby="p10-hint"><i>PRESSMARK</i><b>Greetings from the composing room</b></div>
+      <div class="p10-card" tabindex="0" aria-describedby="p10-hint"><i>PRESSMARK</i><b>Set by hand, one letter at a time</b></div>
+      <div class="p10-card" tabindex="0" aria-describedby="p10-hint"><i>PRESSMARK</i><b>Cotton paper, pressed deep</b></div>
+      <div class="p10-card" tabindex="0" aria-describedby="p10-hint"><i>PRESSMARK</i><b>Two inks, two passes</b></div>
+      <div class="p10-card" tabindex="0" aria-describedby="p10-hint"><i>PRESSMARK</i><b>£3 each, five for £12</b></div>
+    </div>
+    <div class="p10-ctl"><button type="button">Deal again</button><small id="p10-hint">Sample postcards from a sample letterpress shop, at sample prices. Flick a card across the table; the arrow keys flick the focused one. Yeseva One · OFL · fallback Georgia.</small></div>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-11" data-name="Balance scale">
+<header><h2><code>phy-11</code> Balance scale</h2><p><b>Use it when:</b> two plans or two choices are weighed against each other. <b>Change:</b> what each pan holds, the prices, the tilt scale.</p></header>
+<div class="stage" style="background:#F3EFE6;color:#2D2A26">
+  <div class="p11">
+    <h3>Monthly or yearly?</h3>
+    <p class="p11-sub">Ledgerline, a sample bookkeeping app: £15 a month, or £150 for the year. Add the months you need; the dearer pan sinks.</p>
+    <canvas role="img" aria-label="A balance scale."></canvas>
+    <div class="p11-ctl"><button type="button" data-d="-1">Take a month off</button><button type="button" data-d="1">Add a month</button></div>
+    <p class="p11-out" aria-live="polite"></p>
+    <small>Prices are a sample. Brygada 1918 · OFL · fallback Georgia.</small>
+  </div>
+</div>
+</article>
+
+<article class="spec" id="phy-12" data-name="Rubber-band list">
+<header><h2><code>phy-12</code> Rubber-band list</h2><p><b>Use it when:</b> a quiet list or timetable should feel physical without moving on its own. <b>Change:</b> the rows, the stretch limit, the spring.</p></header>
+<div class="stage" style="background:#DCE6EC;color:#12355B">
+  <div class="p12">
+    <h3>Pier 4 departures</h3>
+    <p class="p12-sub">A sample ferry timetable. Scroll or drag past either end and the list stretches, then springs back.</p>
+    <div class="p12-frame">
+      <p class="p12-peek p12-top">Timetable checked at 06:00 today (sample)</p>
+      <p class="p12-peek p12-bot">That is the last sailing today</p>
+      <div class="p12-box" tabindex="0" role="region" aria-label="Departures from Pier 4, a sample timetable; scrolls">
+        <ol>
+          <li><time>07:10</time><span>Harbour Island</span><b>Next</b></li>
+          <li><time>07:45</time><span>Salt Quay</span></li>
+          <li><time>08:20</time><span>Long Reach</span></li>
+          <li><time>09:05</time><span>Harbour Island</span></li>
+          <li><time>09:40</time><span>Gull Point</span></li>
+          <li><time>10:30</time><span>Salt Quay</span></li>
+          <li><time>11:15</time><span>Long Reach</span></li>
+          <li><time>12:00</time><span>Harbour Island</span></li>
+          <li><time>13:20</time><span>Gull Point</span></li>
+          <li><time>14:05</time><span>Salt Quay</span></li>
+          <li><time>15:30</time><span>Long Reach</span></li>
+          <li><time>16:45</time><span>Harbour Island</span></li>
+          <li><time>18:10</time><span>Gull Point</span></li>
+          <li><time>19:40</time><span>Salt Quay</span></li>
+        </ol>
+      </div>
+    </div>
+    <small>Places and times are a sample. Atkinson Hyperlegible · OFL · fallback Verdana.</small>
+  </div>
+</div>
+</article>
+</main>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// phy-01 Liquid reveal (Rubik Wet Paint)
+{
+  const root = document.getElementById('phy-01'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
+  const C = 5, DT = 1 / 60, heal = v => Math.max(0, v * .985 - .0015);
+  { let v = 1, n = 0; while (v > 0 && n < 1000) { v = heal(v); n++; } console.assert(n < 200, 'phy-01: a full wipe heals within about three seconds'); }
+  const under = document.createElement('canvas'), coat = document.createElement('canvas'), layer = document.createElement('canvas'), mc = document.createElement('canvas');
+  let W = 0, H = 0, dpr = 1, gw = 0, gh = 0, m = new Float32Array(0), img = null, drops = [], peak = 0, seed = 11;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const paint = () => {
+    for (const c of [under, coat, layer]) { c.width = cv.width; c.height = cv.height; }
+    seed = 11;
+    let g = under.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#C8955A'; g.fillRect(0, 0, W, H); g.lineWidth = 1.2;
+    for (let y = -20; y < H + 20; y += 5) { // oak grain: wavy lines that bunch round two knots
+      g.strokeStyle = `rgba(120,72,30,${.15 + rnd() * .35})`; g.beginPath();
+      for (let x = 0; x <= W + 8; x += 8) {
+        const k = 18 * Math.exp(-((x - W * .3) ** 2 + (y - H * .4) ** 2) / (2 * (H * .18) ** 2)) - 14 * Math.exp(-((x - W * .72) ** 2 + (y - H * .7) ** 2) / (2 * (H * .14) ** 2));
+        g.lineTo(x, y + Math.sin(x / 90 + y / 40) * 3 + k);
+      }
+      g.stroke();
+    }
+    g.strokeStyle = 'rgba(90,52,20,.6)'; g.lineWidth = 3; g.strokeRect(W * .08, H * .12, W * .84, H * .76);
+    g = coat.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#7C8B2E'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 160; i++) { g.fillStyle = rnd() < .5 ? 'rgba(255,255,220,.06)' : 'rgba(40,50,0,.08)'; g.fillRect(rnd() * W, rnd() * H, 40 + rnd() * 160, 2 + rnd() * 4); }
+    g.strokeStyle = 'rgba(52,60,14,.7)'; g.lineWidth = 1;
+    for (let i = 0; i < 14; i++) { let x = rnd() * W, y = rnd() * H; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) g.lineTo(x += (rnd() - .5) * 40, y += (rnd() - .5) * 40); g.stroke(); }
+    g.strokeStyle = 'rgba(40,46,8,.55)'; g.lineWidth = 3; g.strokeRect(W * .08, H * .12, W * .84, H * .76);
+  };
+  const stamp = (x, y, r, k) => {
+    const x0 = Math.max(0, (x - r) / C | 0), x1 = Math.min(gw - 1, (x + r) / C | 0), y0 = Math.max(0, (y - r) / C | 0), y1 = Math.min(gh - 1, (y + r) / C | 0);
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
+      const d = Math.hypot(i * C + C / 2 - x, j * C + C / 2 - y) / r;
+      if (d < 1) { const n = j * gw + i; m[n] = Math.min(1, m[n] + (1 - d) * (1 - d) * k); }
+    }
+    peak = 1;
+  };
+  const step = () => {
+    for (const p of drops) { // each drop curls its path a little every step, so the wipe swirls
+      const s = Math.sin(p.spin), c = Math.cos(p.spin);
+      [p.vx, p.vy] = [(p.vx * c - p.vy * s) * .93, (p.vx * s + p.vy * c) * .93];
+      p.x += p.vx * DT; p.y += p.vy * DT; p.r *= .985; p.life -= DT;
+      stamp(p.x, p.y, p.r, .3);
+    }
+    drops = drops.filter(p => p.life > 0 && p.r > 3);
+    peak = 0;
+    for (let n = 0; n < m.length; n++) { const v = heal(m[n]); m[n] = v; if (v > peak) peak = v; }
+  };
+  const draw = () => {
+    if (!img) return;
+    const d = img.data;
+    for (let n = 0; n < m.length; n++) { const t = Math.min(1, Math.max(0, (m[n] - .2) / .25)); d[n * 4 + 3] = t * t * (3 - 2 * t) * 255; }
+    mc.getContext('2d').putImageData(img, 0, 0);
+    const g = layer.getContext('2d');
+    g.globalCompositeOperation = 'copy'; g.drawImage(coat, 0, 0);
+    g.globalCompositeOperation = 'destination-out'; g.drawImage(mc, 0, 0, gw * C * dpr, gh * C * dpr);
+    g.globalCompositeOperation = 'source-over';
+    ctx.drawImage(under, 0, 0); ctx.drawImage(layer, 0, 0);
+  };
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const busy = () => drops.length > 0 || peak > 0;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((busy()) && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const fit = () => {
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    gw = Math.ceil(W / C); gh = Math.ceil(H / C); m = new Float32Array(gw * gh); mc.width = gw; mc.height = gh; img = new ImageData(gw, gh);
+    drops = []; peak = 0; paint(); draw();
+  };
+  let lx = null, ly = 0, lt = 0;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = e.timeStamp;
+    if (lx !== null && t > lt) {
+      if (reduce) { stamp(x, y, 22, 1); draw(); } // reduced motion: the wipe follows the hand, then stays still
+      else {
+        const vx = (x - lx) / (t - lt) * 1000, vy = (y - ly) / (t - lt) * 1000, sp = Math.hypot(vx, vy);
+        stamp(x, y, 14 + Math.min(sp / 60, 20), .6);
+        if (drops.length < 140) drops.push({x, y, vx: vx * .5, vy: vy * .5, r: 16 + Math.min(sp / 45, 28), life: .9, spin: drops.length % 2 ? .07 : -.07});
+        wake();
+      }
+    }
+    lx = x; ly = y; lt = t;
+  });
+  cv.addEventListener('pointerleave', () => { lx = null; });
+  root.querySelector('.p01-ctl').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.act === 'repaint') { m.fill(0); drops = []; peak = 0; draw(); return; }
+    if (reduce) { for (let a = 0; a < 12; a += .4) stamp(W / 2 + Math.cos(a) * a * 6, H / 2 + Math.sin(a) * a * 4, 26, 1); draw(); return; }
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; drops.push({x: W / 2 + Math.cos(a) * 20, y: H / 2 + Math.sin(a) * 20, vx: -Math.sin(a) * 420, vy: Math.cos(a) * 420, r: 24, life: 1.1, spin: .05}); }
+    peak = 1; wake();
+  });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
+  new ResizeObserver(fit).observe(cv);
+}
+// phy-02 Knock them around (Gasoek One)
+{
+  const root = document.getElementById('phy-02'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), out = root.querySelector('.p02-fin');
+  const DT = 1 / 60, G = 1500, FIN = [['zinc', '#B9C0C4', '#5E676C'], ['brass', '#D0A83F', '#6E5410'], ['copper', '#C0714A', '#6A3417'], ['black oxide', '#3A3D40', '#101213']];
+  const separate = (a, b, e) => {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, o = a.r + b.r - d;
+    if (o <= 0) return;
+    const nx = dx / d, ny = dy / d;
+    a.x -= nx * o / 2; a.y -= ny * o / 2; b.x += nx * o / 2; b.y += ny * o / 2;
+    const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (vn < 0) {
+      const j = -(1 + e) * vn / 2, vt = (b.vx - a.vx) * -ny + (b.vy - a.vy) * nx;
+      a.vx -= j * nx; a.vy -= j * ny; b.vx += j * nx; b.vy += j * ny; a.w += vt / a.r * .3; b.w += vt / b.r * .3;
+    }
+  };
+  { const a = {x: 0, y: 0, r: 10, vx: 50, vy: 0, w: 0}, b = {x: 15, y: 0, r: 10, vx: -50, vy: 0, w: 0}; separate(a, b, .4);
+    console.assert(Math.hypot(b.x - a.x, b.y - a.y) >= 19.99 && a.vx < 0 && b.vx > 0 && Math.abs(a.vx + b.vx) < 1e-9, 'phy-02: overlapping parts separate, bounce apart and keep their momentum'); }
+  let W = 0, H = 0, dpr = 1, fin = 0, bodies = [], quiet = 0, cur = null, lt = 0;
+  const fill = () => {
+    const n = W < 500 ? 14 : 22; bodies = [];
+    for (let i = 0; i < n; i++) { const r = (W < 500 ? 13 : 18) + (i * 7 % 5) * 2.4; bodies.push({x: r + (i * 37 % 100) / 100 * (W - 2 * r), y: -i * 26 - r, r, vx: 0, vy: 0, a: i, w: 0, nut: i % 5 !== 0, px: 0, py: 0}); }
+  };
+  const step = () => {
+    for (const b of bodies) { b.px = b.x; b.py = b.y; b.vy += G * DT; b.x += b.vx * DT; b.y += b.vy * DT; b.a += b.w * DT; b.w *= .985; }
+    if (cur && cur.on) for (const b of bodies) {
+      const dx = b.x - cur.x, dy = b.y - cur.y, d = Math.hypot(dx, dy) || .01, R = 26 + b.r;
+      if (d < R) {
+        const nx = dx / d, ny = dy / d, vn = (cur.vx - b.vx) * nx + (cur.vy - b.vy) * ny;
+        b.x = cur.x + nx * R; b.y = cur.y + ny * R;
+        if (vn > 0) { b.vx += nx * vn * 1.1; b.vy += ny * vn * 1.1; b.w += (cur.vx * -ny + cur.vy * nx) / b.r * .4; }
+      }
+    }
+    for (let k = 0; k < 4; k++) {
+      for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) separate(bodies[i], bodies[j], .3);
+      for (const b of bodies) {
+        if (b.y > H - b.r) { b.y = H - b.r; if (b.vy > 0) b.vy = b.vy > 60 ? -b.vy * .3 : 0; b.vx *= .96; b.w += (b.vx / b.r - b.w) * .2; }
+        if (b.x < b.r) { b.x = b.r; if (b.vx < 0) b.vx *= -.5; }
+        if (b.x > W - b.r) { b.x = W - b.r; if (b.vx > 0) b.vx *= -.5; }
+      }
+    }
+    let move = 0;
+    for (const b of bodies) {
+      move = Math.max(move, Math.abs(b.x - b.px) + Math.abs(b.y - b.py));
+      if (Math.hypot(b.vx, b.vy) < 40) { b.vx *= .7; b.vy *= .7; b.w *= .7; } // slow parts lose energy fast, so a pile comes to rest
+    }
+    quiet = move < .12 ? quiet + 1 : 0;
+    if (quiet >= 40) for (const b of bodies) b.vx = b.vy = b.w = 0;
+    if (cur) cur.on = false;
+  };
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#D9C49C'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#B49B70';
+    for (let y = 12; y < H; y += 24) for (let x = 12; x < W; x += 24) { ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill(); }
+    const [, f, e] = FIN[fin];
+    ctx.lineWidth = 2;
+    for (const b of bodies) {
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+      ctx.fillStyle = f; ctx.strokeStyle = e; ctx.beginPath();
+      if (b.nut) for (let k = 0; k < 6; k++) ctx.lineTo(Math.cos(k * Math.PI / 3) * b.r, Math.sin(k * Math.PI / 3) * b.r);
+      else ctx.arc(0, 0, b.r, 0, 7);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, b.r * .45, 0, 7); ctx.fillStyle = '#D9C49C'; ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  };
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((quiet < 40) && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const settle = () => { quiet = 0; for (let i = 0; i < 3000 && quiet < 40; i++) step(); draw(); };
+  const fit = () => {
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    fill(); settle(); // the stock starts at rest in the tray; only a shove or the cursor moves it
+  };
+  const finish = () => { fin = (fin + 1) % FIN.length; out.textContent = 'Finish: ' + FIN[fin][0]; draw(); };
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, dt = Math.max(8, e.timeStamp - lt) / 1000, clamp = v => Math.max(-2500, Math.min(2500, v));
+    cur = cur && lt ? {x, y, vx: clamp((x - cur.x) / dt), vy: clamp((y - cur.y) / dt), on: !reduce} : {x, y, vx: 0, vy: 0, on: false};
+    lt = e.timeStamp;
+    if (!reduce) { quiet = 0; wake(); }
+  });
+  cv.addEventListener('pointerleave', () => { cur = null; lt = 0; });
+  cv.addEventListener('click', finish);
+  root.querySelector('.p02-ctl').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.act === 'finish') return finish();
+    for (const p of bodies) { p.vx += (Math.random() - .5) * 900; p.vy -= 300 + Math.random() * 500; p.w += (Math.random() - .5) * 20; }
+    quiet = 0; reduce ? settle() : wake();
+  });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
+  new ResizeObserver(fit).observe(cv);
+}
+// phy-03 Particle scatter (Alfa Slab One)
+{
+  const root = document.getElementById('phy-03'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), count = root.querySelector('.p03-n');
+  const DT = 1 / 60, K = 70, DAMP = .86, R = 70, PUSH = 9000, BG = 0xFF161E2A, GRAIN = 0xFFCFE7F3; // little-endian ABGR: #2A1E16 and #F3E7CF
+  const spring = (p, v, h) => { v = (v + (h - p) * K * DT) * DAMP; return [p + v * DT, v]; };
+  { let p = 20, v = 0; for (let i = 0; i < 90; i++) [p, v] = spring(p, v, 0); console.assert(Math.abs(p) < .5, 'phy-03: a displaced grain springs home within a second and a half'); }
+  let W = 0, H = 0, dpr = 1, n = 0, hx, hy, x, y, vx, vy, img = null, buf = null, cur = null, still = 99, apart = false;
+  const build = () => {
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    img = ctx.createImageData(cv.width, cv.height); buf = new Uint32Array(img.data.buffer);
+    const off = document.createElement('canvas'); off.width = Math.ceil(W); off.height = Math.ceil(H);
+    const g = off.getContext('2d', {willReadFrequently: true}), font = s => `${s}px 'Alfa Slab One', Georgia, serif`;
+    let size = H * .78; g.font = font(size);
+    const w = g.measureText('MILLED').width; if (w > W * .92) { size *= W * .92 / w; g.font = font(size); }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MILLED', W / 2, H / 2 + size * .04);
+    const data = g.getImageData(0, 0, off.width, off.height).data, max = W < 500 ? 2600 : 7000;
+    let pts = [];
+    for (let gap = 2; ; gap++) { // the finest grain spacing that stays under the budget
+      pts = [];
+      for (let j = 0; j < off.height; j += gap) for (let i = 0; i < off.width; i += gap) if (data[(j * off.width + i) * 4 + 3] > 128) pts.push(i, j);
+      if (pts.length / 2 <= max) break;
+    }
+    n = pts.length / 2; hx = new Float32Array(n); hy = new Float32Array(n); x = new Float32Array(n); y = new Float32Array(n); vx = new Float32Array(n); vy = new Float32Array(n);
+    for (let k = 0; k < n; k++) { hx[k] = x[k] = pts[2 * k] + (k * 7919 % 100) / 100; hy[k] = y[k] = pts[2 * k + 1] + (k * 104729 % 100) / 100; }
+    count.textContent = n.toLocaleString('en-GB') + ' grains';
+    apart = false; still = 99; draw();
+  };
+  const step = () => {
+    let far = 0;
+    for (let k = 0; k < n; k++) {
+      let ax = (hx[k] - x[k]) * K, ay = (hy[k] - y[k]) * K;
+      if (cur) { const dx = x[k] - cur.x, dy = y[k] - cur.y, d2 = dx * dx + dy * dy; if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * PUSH / d; ax += dx * f; ay += dy * f; } }
+      vx[k] = (vx[k] + ax * DT) * DAMP; vy[k] = (vy[k] + ay * DT) * DAMP; x[k] += vx[k] * DT; y[k] += vy[k] * DT;
+      const e = Math.abs(hx[k] - x[k]) + Math.abs(hy[k] - y[k]) + (Math.abs(vx[k]) + Math.abs(vy[k])) * DT;
+      if (e > far) far = e;
+    }
+    still = far < .05 ? still + 1 : 0;
+    if (still >= 3 && !cur) { x.set(hx); y.set(hy); vx.fill(0); vy.fill(0); }
+  };
+  const draw = () => {
+    if (!buf) return;
+    buf.fill(BG);
+    const cw = cv.width, ch = cv.height, s = Math.max(2, Math.round(1.4 * dpr));
+    for (let k = 0; k < n; k++) {
+      const px = x[k] * dpr | 0, py = y[k] * dpr | 0;
+      if (px < 0 || py < 0 || px > cw - s || py > ch - s) continue;
+      for (let j = 0; j < s; j++) buf.fill(GRAIN, (py + j) * cw + px, (py + j) * cw + px + s);
+    }
+    ctx.putImageData(img, 0, 0);
+  };
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((cur || still < 3) && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const point = e => { if (reduce) return; const r = cv.getBoundingClientRect(); cur = {x: e.clientX - r.left, y: e.clientY - r.top}; still = 0; wake(); };
+  const leave = () => { cur = null; wake(); };
+  cv.addEventListener('pointermove', point);
+  cv.addEventListener('pointerleave', leave); cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') leave(); }); cv.addEventListener('pointercancel', leave);
+  root.querySelector('button').addEventListener('click', () => {
+    if (reduce) { // reduced motion: one still frame scattered, the next one whole
+      apart = !apart;
+      for (let k = 0; k < n; k++) { x[k] = hx[k] + (apart ? Math.sin(k * 12.9898) * 60 : 0); y[k] = hy[k] + (apart ? Math.cos(k * 78.233) * 40 : 0); }
+      return draw();
+    }
+    for (let k = 0; k < n; k++) { const dx = hx[k] - W / 2, dy = hy[k] - H / 2, d = Math.hypot(dx, dy) || 1, s = 600 + (k * 7 % 10) * 90; vx[k] += dx / d * s; vy[k] += dy / d * s - 200; }
+    still = 0; wake();
+  });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
+  Promise.resolve(document.fonts.load("40px 'Alfa Slab One'")).catch(() => {}).then(() => new ResizeObserver(build).observe(cv));
+}
+// phy-04 Hanging sign (Grenze Gotisch)
+{
+  const root = document.getElementById('phy-04'), box = root.querySelector('.p04'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), sign = root.querySelector('.p04-sign');
+  const DT = 1 / 60, G = 1800 * DT * DT, DAMP = .95, LINKS = 7;
+  const pt = (x, y, pin = false) => ({x, y, px: x, py: y, pin});
+  const integrate = ps => { for (const p of ps) if (!p.pin) { const vx = (p.x - p.px) * DAMP, vy = (p.y - p.py) * DAMP; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G; } };
+  const solve = (cs, iters) => {
+    for (let k = 0; k < iters; k++) for (const [a, b, len] of cs) {
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, f = (d - len) / d, wa = a.pin ? 0 : b.pin ? 1 : .5, wb = b.pin ? 0 : a.pin ? 1 : .5;
+      a.x += dx * f * wa; a.y += dy * f * wa; b.x -= dx * f * wb; b.y -= dy * f * wb;
+    }
+  };
+  { const r = [pt(0, 0, true)], cs = []; for (let i = 1; i <= 5; i++) { r.push(pt(i * 20, 0)); cs.push([r[i - 1], r[i], 20]); }
+    for (let s = 0; s < 600; s++) { integrate(r); solve(cs, 10); }
+    console.assert(Math.abs(r[5].x) < 1 && Math.abs(r[5].y - 100) < 3, 'phy-04: a rope swings down and hangs straight at its length'); }
+  let W = 0, H = 0, dpr = 1, sw = 0, top = 30, pts = [], cons = [], r1 = [], r2 = [], h1, h2, c, drag = null, quiet = 99;
+  const place = () => { sign.style.transform = `translate(${((h1.x + h2.x) / 2 - sw / 2).toFixed(2)}px,${((h1.y + h2.y) / 2).toFixed(2)}px) rotate(${Math.atan2(h2.y - h1.y, h2.x - h1.x).toFixed(4)}rad)`; };
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = '#0B110E'; ctx.lineCap = 'round'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(W / 2 - sw * .62, top); ctx.lineTo(W / 2 + sw * .62, top); ctx.stroke();
+    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W / 2 - sw * .62, top); ctx.lineTo(W / 2 - sw * .62, 0); ctx.moveTo(W / 2 + sw * .62, top); ctx.lineTo(W / 2 + sw * .62, 0); ctx.stroke();
+    ctx.strokeStyle = '#C9B58A'; ctx.lineWidth = 2.5;
+    for (const r of [r1, r2]) { ctx.beginPath(); r.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); }
+    place();
+  };
+  const build = () => {
+    const r = box.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    sw = sign.offsetWidth;
+    const sh = sign.offsetHeight, span = sw * .7, len = Math.min(120, H * .28), cx = W / 2;
+    r1 = [pt(cx - span / 2, top, true)]; r2 = [pt(cx + span / 2, top, true)];
+    for (let i = 1; i <= LINKS; i++) { r1.push(pt(cx - span / 2, top + len * i / LINKS)); r2.push(pt(cx + span / 2, top + len * i / LINKS)); }
+    h1 = r1[LINKS]; h2 = r2[LINKS]; c = pt(cx, top + len + sh / 2); // c: the board's centre of mass, so it hangs and swings like a board
+    cons = [];
+    for (const rope of [r1, r2]) for (let i = 1; i <= LINKS; i++) cons.push([rope[i - 1], rope[i], len / LINKS]);
+    cons.push([h1, h2, span], [h1, c, Math.hypot(span / 2, sh / 2)], [h2, c, Math.hypot(span / 2, sh / 2)]);
+    pts = [...r1, ...r2, c]; drag = null; quiet = 99;
+    draw();
+  };
+  const step = () => {
+    integrate(pts);
+    if (drag) { const dx = drag.x - (h1.x + h2.x) / 2, dy = drag.y - (h1.y + h2.y) / 2; for (const p of [h1, h2, c]) { p.x += dx * .5; p.y += dy * .5; } }
+    solve(cons, 16);
+    for (const p of [h1, h2, c]) { p.x = Math.min(W - 4, Math.max(4, p.x)); p.y = Math.min(H - 4, p.y); }
+    let m = 0; for (const p of pts) m += Math.abs(p.x - p.px) + Math.abs(p.y - p.py);
+    quiet = m < .4 && !drag ? quiet + 1 : 0; // under half a pixel across all points: too small to see, so let it sleep
+    if (quiet >= 30) for (const p of pts) { p.px = p.x; p.py = p.y; }
+  };
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((quiet < 30) && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const settle = n => { for (let i = 0; i < n && (drag || quiet < 30); i++) step(); draw(); };
+  const move = e => {
+    if (!drag) return;
+    const r = box.getBoundingClientRect(); drag.x = e.clientX - r.left - drag.ox; drag.y = e.clientY - r.top - drag.oy;
+    quiet = 0; reduce ? settle(60) : wake();
+  };
+  sign.addEventListener('pointerdown', e => {
+    sign.setPointerCapture(e.pointerId);
+    const r = box.getBoundingClientRect(); drag = {ox: e.clientX - r.left - (h1.x + h2.x) / 2, oy: e.clientY - r.top - (h1.y + h2.y) / 2, x: 0, y: 0};
+    sign.style.cursor = 'grabbing'; move(e);
+  });
+  sign.addEventListener('pointermove', move);
+  const up = () => { if (!drag) return; drag = null; sign.style.cursor = ''; quiet = 0; reduce ? settle(3000) : wake(); };
+  sign.addEventListener('pointerup', up); sign.addEventListener('pointercancel', up);
+  sign.addEventListener('keydown', e => {
+    const k = {ArrowLeft: 9, ArrowRight: -9, Enter: -12, ' ': -12}[e.key];
+    if (k === undefined) return;
+    e.preventDefault(); if (reduce) return;
+    for (const p of [h1, h2, c]) p.px += k; // moving the previous position gives a verlet point a push
+    quiet = 0; wake();
+  });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(box);
+  new ResizeObserver(build).observe(box);
+}
+// phy-05 String curtain (Coiny)
+{
+  const root = document.getElementById('phy-05'), scene = root.querySelector('.p05-scene'), cv = scene.querySelector('canvas'), ctx = cv.getContext('2d'), btn = root.querySelector('button');
+  const DT = 1 / 60, G = 1500 * DT * DT, DAMP = .93, SEG = 13, R = 44, INK = ['#E06A2B', '#E8B23A', '#8A5530', '#F2E3C0', '#B5402A'];
+  const fall = s => { for (const p of s) { if (p.pin) { p.px = p.x; p.py = p.y; continue; } const vx = (p.x - p.px) * DAMP, vy = (p.y - p.py) * DAMP; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G; } };
+  const link = (s, iters) => {
+    for (let k = 0; k < iters; k++) for (let i = 1; i < s.length; i++) {
+      const a = s[i - 1], b = s[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, f = (d - SEG) / d, wa = a.pin ? 0 : b.pin ? 1 : .5, wb = b.pin ? 0 : a.pin ? 1 : .5;
+      a.x += dx * f * wa; a.y += dy * f * wa; b.x -= dx * f * wb; b.y -= dy * f * wb;
+    }
+  };
+  { const s = Array.from({length: 10}, (_, j) => ({x: j ? 30 : 0, y: j * SEG, px: j ? 30 : 0, py: j * SEG, pin: !j}));
+    for (let k = 0; k < 900; k++) { fall(s); link(s, 6); }
+    console.assert(Math.abs(s[9].x) < 1, 'phy-05: a string pushed aside sways back to hang straight'); }
+  let W = 0, H = 0, dpr = 1, strings = [], tied = false, cur = null, quiet = 99;
+  const build = () => {
+    const r = scene.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const S = Math.max(14, Math.min(44, Math.round(W / 18))), n = Math.floor((H - 12) / SEG), gap = W / S, ty = H * .62, reach = n * SEG * .88;
+    strings = Array.from({length: S}, (_, i) => {
+      const x = gap * (i + .5), s = Array.from({length: n + 1}, (_, j) => ({x, y: 4 + j * SEG, px: x, py: 4 + j * SEG, pin: j === 0}));
+      const side = i < S / 2 ? 10 + i * 2.5 : W - 10 - (S - 1 - i) * 2.5, dy = ty - 4;
+      const tx = x + Math.sign(side - x) * Math.min(Math.abs(side - x), Math.sqrt(Math.max(0, reach * reach - dy * dy))); // a string can only be tied back as far as it reaches
+      s.tie = {p: s[Math.min(n - 1, Math.ceil(Math.hypot(tx - x, dy) / SEG * 1.08))], x: tx, y: ty};
+      return s;
+    });
+    quiet = 0; reduce ? settle() : (draw(), wake());
+  };
+  const step = () => {
+    let m = 0;
+    for (const s of strings) {
+      fall(s);
+      if (cur) for (const p of s) { const dx = p.x - cur.x, dy = p.y - cur.y, d = Math.hypot(dx, dy); if (!p.pin && d < R && d > 0) { p.x = cur.x + dx / d * R; p.y = cur.y + dy / d * R; } }
+      const t = s.tie;
+      if (tied) { t.p.pin = true; t.p.x += (t.x - t.p.x) * .2; t.p.y += (t.y - t.p.y) * .2; } else t.p.pin = false;
+      link(s, 6);
+      for (const p of s) m = Math.max(m, Math.abs(p.x - p.px) + Math.abs(p.y - p.py));
+    }
+    quiet = m < .08 ? quiet + 1 : 0;
+    if (quiet >= 30) for (const s of strings) for (const p of s) { p.px = p.x; p.py = p.y; }
+  };
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#6B4424'; ctx.fillRect(0, 0, W, 8);
+    strings.forEach((s, i) => {
+      ctx.strokeStyle = '#3C2616'; ctx.lineWidth = 1; ctx.beginPath(); s.forEach((p, j) => j ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+      for (let j = 1; j < s.length; j++) { ctx.fillStyle = INK[(i + j) % 5]; ctx.beginPath(); ctx.arc(s[j].x, s[j].y, 4.2, 0, 7); ctx.fill(); }
+    });
+    if (tied) { ctx.fillStyle = '#F2E3C0'; for (const x of [4, W - 12]) ctx.fillRect(x, H * .62 - 12, 8, 24); }
+  };
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((quiet < 30) && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const settle = () => { quiet = 0; for (let i = 0; i < 1500 && quiet < 30; i++) step(); draw(); };
+  cv.addEventListener('pointermove', e => { if (reduce) return; const r = cv.getBoundingClientRect(); cur = {x: e.clientX - r.left, y: e.clientY - r.top}; quiet = 0; wake(); });
+  const leave = () => { if (reduce) return; cur = null; quiet = 0; wake(); };
+  cv.addEventListener('pointerleave', leave); cv.addEventListener('pointercancel', leave); cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') leave(); });
+  btn.addEventListener('click', () => {
+    tied = !tied; btn.setAttribute('aria-pressed', tied); btn.textContent = tied ? 'Let the curtain fall' : 'Tie the curtain back';
+    quiet = 0; reduce ? settle() : wake();
+  });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(scene);
+  new ResizeObserver(build).observe(scene);
+}
+// phy-06 Water ripple (Federo)
+{
+  const root = document.getElementById('phy-06'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
+  const DT = 1 / 60, CELL = 2, DAMP = .975;
+  const wave = (a, b, gw, gh) => { // b holds the previous height field and becomes the next one
+    let p = 0;
+    for (let y = 1; y < gh - 1; y++) for (let x = 1, i = y * gw + 1; x < gw - 1; x++, i++) {
+      const v = ((a[i - 1] + a[i + 1] + a[i - gw] + a[i + gw]) / 2 - b[i]) * DAMP; b[i] = v;
+      const m = v < 0 ? -v : v; if (m > p) p = m;
+    }
+    return p;
+  };
+  { const n = 40; let A = new Float32Array(n * n), B = new Float32Array(n * n), p = 500; A[20 * n + 20] = -500;
+    for (let k = 0; k < 400; k++) { p = wave(A, B, n, n); [A, B] = [B, A]; }
+    console.assert(p < 1, 'phy-06: ripples from a pebble die away'); }
+  let W = 0, H = 0, dpr = 1, gw = 0, gh = 0, A, B, src, out, peak = 0, lx = -99, ly = -99;
+  const oc = document.createElement('canvas');
+  const floor = () => {
+    const c = document.createElement('canvas'); c.width = gw; c.height = gh;
+    const g = c.getContext('2d', {willReadFrequently: true});
+    g.fillStyle = '#2E8DB3'; g.fillRect(0, 0, gw, gh);
+    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1;
+    const t = Math.max(10, gw / 22 | 0);
+    g.beginPath(); for (let x = .5; x < gw; x += t) { g.moveTo(x, 0); g.lineTo(x, gh); } for (let y = .5; y < gh; y += t) { g.moveTo(0, y); g.lineTo(gw, y); } g.stroke();
+    g.fillStyle = '#103E63'; g.fillRect(0, gh * .76, gw, gh * .09);
+    let size = gh * .24; g.font = `${size}px Federo, Georgia, serif`;
+    const w = g.measureText('DEEP END 2.4 m').width; if (w > gw * .88) { size *= gw * .88 / w; g.font = `${size}px Federo, Georgia, serif`; }
+    g.fillStyle = '#F4F1E6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('DEEP END 2.4 m', gw / 2, gh * .42);
+    src = g.getImageData(0, 0, gw, gh).data;
+  };
+  const draw = () => {
+    if (!out) return;
+    const o = out.data;
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+      const i = y * gw + x;
+      let dx = 0, dy = 0;
+      if (x > 0 && y > 0 && x < gw - 1 && y < gh - 1) { dx = A[i - 1] - A[i + 1]; dy = A[i - gw] - A[i + gw]; }
+      const sx = Math.min(gw - 1, Math.max(0, x + dx * .06 | 0)), sy = Math.min(gh - 1, Math.max(0, y + dy * .06 | 0)), j = (sy * gw + sx) * 4, k = i * 4, sh = dx * .4; // refract: read the floor from where the slope bends the light
+      o[k] = src[j] + sh; o[k + 1] = src[j + 1] + sh; o[k + 2] = src[j + 2] + sh; o[k + 3] = 255;
+    }
+    oc.getContext('2d').putImageData(out, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(oc, 0, 0, cv.width, cv.height);
+  };
+  const step = () => { peak = wave(A, B, gw, gh); [A, B] = [B, A]; peak = Math.max(peak, wave(A, B, gw, gh)); [A, B] = [B, A]; if (peak < .6) { A.fill(0); B.fill(0); peak = 0; } };
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((peak) && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const fit = () => {
+    W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    gw = Math.max(8, Math.round(W / CELL)); gh = Math.max(8, Math.round(H / CELL));
+    A = new Float32Array(gw * gh); B = new Float32Array(gw * gh); oc.width = gw; oc.height = gh; out = new ImageData(gw, gh); peak = 0;
+    floor(); draw();
+  };
+  const poke = (x, y, s) => {
+    const gx = x / CELL | 0, gy = y / CELL | 0;
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const X = gx + i, Y = gy + j; if (X > 0 && Y > 0 && X < gw - 1 && Y < gh - 1 && i * i + j * j <= 4) A[Y * gw + X] -= s; }
+    if (reduce) { for (let k = 0; k < 30; k++) { wave(A, B, gw, gh); [A, B] = [B, A]; } return draw(); } // reduced motion: one still frame of rings
+    peak = Math.max(peak, s); wake();
+  };
+  const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left - cv.clientLeft, e.clientY - r.top - cv.clientTop]; };
+  cv.addEventListener('pointermove', e => { if (reduce) return; const [x, y] = at(e); if (Math.hypot(x - lx, y - ly) < 8) return; lx = x; ly = y; poke(x, y, 160); });
+  cv.addEventListener('click', e => { const [x, y] = at(e); poke(x, y, 700); });
+  root.querySelector('button').addEventListener('click', () => poke(W * (.2 + Math.random() * .6), H * (.2 + Math.random() * .6), 700));
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
+  Promise.resolve(document.fonts.load('40px Federo')).catch(() => {}).then(() => new ResizeObserver(fit).observe(cv));
+}
+// phy-07 Falling sand (Jersey 10)
+{
+  const root = document.getElementById('phy-07'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
+  const GW = 80, GH = 112, CX = 39.5, MID = 55.5, NECK = 1.2, MAXW = 34, FULL = 1800, CAP = 2400, DT = 1 / 60;
+  const SAND = [0xFFA0D9F0, 0xFF87C9E6, 0xFF74BBDD, 0xFFB8E4F5]; // little-endian ABGR: #F0D9A0 #E6C987 #DDBB74 #F5E4B8
+  const inside = (x, y) => { if (y < 3 || y > GH - 4) return false; const t = Math.min(1, Math.abs(y - MID) / (MID - 4)); return Math.abs(x - CX) <= NECK + (MAXW - NECK) * (1 - (1 - t) ** 2.2); };
+  const grid = new Uint8Array(GW * GH), base = new Uint32Array(GW * GH), img = ctx.createImageData(GW, GH), px = new Uint32Array(img.data.buffer);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const i = y * GW + x, inn = inside(x, y), cap = (y < 3 || y > GH - 4) && Math.abs(x - CX) < 37;
+    const edge = !inn && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inside(x + a, y + b));
+    grid[i] = inn ? 0 : 1;
+    base[i] = inn ? 0xFF101A2A : cap ? 0xFF629BC8 : edge ? 0xFFB0CBD9 : 0xFF16243B;
+  }
+  const walls = grid.slice();
+  let flip = 0, grains = 0, quiet = true;
+  const gen = g => { // one generation, bottom row first, alternating sweep direction so piles stay symmetric
+    let moved = 0; flip ^= 1;
+    for (let y = GH - 2; y >= 0; y--) for (let k = 0; k < GW; k++) {
+      const x = flip ? k : GW - 1 - k, i = y * GW + x, v = g[i];
+      if (v < 2) continue;
+      const d = i + GW;
+      if (g[d] === 0) { g[d] = v; g[i] = 0; moved++; continue; }
+      const s = (x + y + flip) & 1 ? 1 : -1;
+      if (x + s >= 0 && x + s < GW && g[d + s] === 0) { g[d + s] = v; g[i] = 0; moved++; }
+      else if (x - s >= 0 && x - s < GW && g[d - s] === 0) { g[d - s] = v; g[i] = 0; moved++; }
+    }
+    return moved;
+  };
+  const tally = g => { let n = 0; for (const v of g) if (v > 1) n++; return n; };
+  const reset = () => {
+    grid.set(walls); grains = 0;
+    for (let y = GH - 1; y >= 0 && grains < FULL; y--) for (let x = 0; x < GW && grains < FULL; x++) if (grid[y * GW + x] === 0) { grid[y * GW + x] = 2 + (x * 7 + y * 3) % 4; grains++; }
+  };
+  reset();
+  { const g = grid.slice(); g.reverse(); const before = tally(g); for (let k = 0; k < 60; k++) gen(g); console.assert(tally(g) === before && before === FULL, 'phy-07: sand falls without gaining or losing a grain'); }
+  const draw = () => { for (let i = 0; i < grid.length; i++) px[i] = grid[i] > 1 ? SAND[grid[i] - 2] : base[i]; ctx.putImageData(img, 0, 0); };
+  const step = () => { quiet = gen(grid) + gen(grid) === 0; };
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((!quiet) && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const go = () => { quiet = false; if (!reduce) return wake(); for (let k = 0; k < 8000 && gen(grid); k++); draw(); }; // reduced motion: jump to where the sand ends up
+  const pour = (gx, gy, r, most) => {
+    let added = 0;
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+      const x = gx + i, y = gy + j, k = y * GW + x;
+      if (added < most && grains < CAP && x >= 0 && y >= 0 && x < GW && y < GH && grid[k] === 0 && (i * 7 + j * 3 + grains) % 3 !== 0) { grid[k] = 2 + (x + y + grains) % 4; grains++; added++; }
+    }
+    if (added) go();
+  };
+  const at = e => { const r = cv.getBoundingClientRect(); pour((e.clientX - r.left) / r.width * GW | 0, (e.clientY - r.top) / r.height * GH | 0, 2, 4); };
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) at(e); });
+  cv.addEventListener('pointerdown', at);
+  root.querySelector('.p07-ctl').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.act === 'turn') grid.reverse(); // the glass is symmetric, so turning it is reversing the grid
+    if (b.dataset.act === 'reset') reset();
+    if (b.dataset.act === 'pour') { for (let y = 5; y < 20; y += 2) pour(CX | 0, y, 9, 30); }
+    go(); draw();
+  });
+  draw();
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
+}
+// phy-08 Flock (Fanwood Text)
+{
+  const root = document.getElementById('phy-08'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), btn = root.querySelector('button');
+  const DT = 1 / 60, SEP = 14, SEE = 46, MAXV = 190, MINV = 80, AVOID = 110;
+  const steer = (b, list) => {
+    let sx = 0, sy = 0, ax = 0, ay = 0, cx = 0, cy = 0, n = 0;
+    for (const o of list) {
+      if (o === b) continue;
+      const dx = o.x - b.x, dy = o.y - b.y, d2 = dx * dx + dy * dy;
+      if (d2 < SEP * SEP) { const d = Math.sqrt(d2) || .01; sx -= dx / d * (SEP - d); sy -= dy / d * (SEP - d); }
+      if (d2 < SEE * SEE) { ax += o.vx; ay += o.vy; cx += o.x; cy += o.y; n++; }
+    }
+    let fx = sx * 30, fy = sy * 30; // separation, then alignment and cohesion
+    if (n) { fx += (ax / n - b.vx) * 1.6 + (cx / n - b.x) * 1.2; fy += (ay / n - b.vy) * 1.6 + (cy / n - b.y) * 1.2; }
+    return [fx, fy];
+  };
+  { const p = {x: 0, y: 0, vx: 0, vy: 0}, q = {x: 5, y: 0, vx: 0, vy: 0}; console.assert(steer(p, [p, q])[0] < 0, 'phy-08: birds that crowd each other push apart'); }
+  let W = 0, H = 0, dpr = 1, birds = [], mode = 'roost', idle = 0, cur = null, aloft = false, seed = 5;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const wire = (k, x) => H * (.55 + k * .17) + H * .06 * (1 - (2 * x / W - 1) ** 2);
+  const build = () => {
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    seed = 5; const n = W < 500 ? 56 : 110, per = Math.ceil(n / 2);
+    birds = Array.from({length: n}, (_, i) => { const k = i % 2, x = 16 + (W - 32) * ((i >> 1) + .5 + (rnd() - .5) * .6) / per, y = wire(k, x) - 3; return {x, y, vx: 0, vy: 0, px: x, py: y}; });
+    mode = 'roost'; aloft = false; btn.textContent = 'Startle the flock'; draw();
+  };
+  const startle = () => { mode = 'fly'; idle = 0; for (const b of birds) { b.vx = (rnd() - .5) * 140; b.vy = -110 - rnd() * 90; } };
+  const step = () => {
+    if (mode === 'fly') {
+      idle += DT;
+      for (const b of birds) {
+        let [fx, fy] = steer(b, birds);
+        if (b.x < 30) fx += (30 - b.x) * 8; if (b.x > W - 30) fx -= (b.x - W + 30) * 8;
+        if (b.y < 24) fy += (24 - b.y) * 8; if (b.y > H * .8) fy -= (b.y - H * .8) * 8;
+        if (cur) { const dx = b.x - cur.x, dy = b.y - cur.y, d = Math.hypot(dx, dy) || 1; if (d < AVOID) { fx += dx / d * (AVOID - d) * 30; fy += dy / d * (AVOID - d) * 30; } }
+        b.vx += fx * DT; b.vy += fy * DT;
+        const s = Math.hypot(b.vx, b.vy) || 1, k = Math.min(MAXV, Math.max(MINV, s)) / s; b.vx *= k; b.vy *= k;
+      }
+      for (const b of birds) { b.x += b.vx * DT; b.y += b.vy * DT; }
+      if (idle > 3.5) mode = 'land';
+    } else if (mode === 'land') {
+      let home = 0;
+      for (const b of birds) {
+        const dx = b.px - b.x, dy = b.py - b.y, d = Math.hypot(dx, dy);
+        if (d < .5) { b.x = b.px; b.y = b.py; b.vx = b.vy = 0; home++; continue; }
+        const want = Math.min(MAXV, d * 2.5); b.vx += (dx / d * want - b.vx) * .1; b.vy += (dy / d * want - b.vy) * .1;
+        b.x += b.vx * DT; b.y += b.vy * DT;
+      }
+      if (home === birds.length) mode = 'roost';
+    }
+  };
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4A3F5E'); g.addColorStop(.7, '#B9876A'); g.addColorStop(1, '#D9A66E');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#1D1824'; ctx.lineWidth = 1.2;
+    for (const k of [0, 1]) { ctx.beginPath(); for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, wire(k, x)); ctx.stroke(); }
+    ctx.fillStyle = ctx.strokeStyle = '#140F1A'; ctx.lineWidth = 1.6;
+    for (const b of birds) {
+      ctx.save(); ctx.translate(b.x, b.y);
+      if (b.x === b.px && b.y === b.py) { ctx.beginPath(); ctx.ellipse(0, -1, 3.2, 2.6, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(2.4, -3.6, 1.6, 0, 7); ctx.fill(); }
+      else { ctx.rotate(Math.atan2(b.vy, b.vx)); ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(1, 0); ctx.lineTo(-4, 4); ctx.stroke(); }
+      ctx.restore();
+    }
+  };
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((mode !== 'roost') && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  cv.addEventListener('pointermove', e => {
+    if (reduce) return;
+    const r = cv.getBoundingClientRect(); cur = {x: e.clientX - r.left, y: e.clientY - r.top};
+    if (birds.some(b => (b.x - cur.x) ** 2 + (b.y - cur.y) ** 2 < AVOID * AVOID * .6)) { if (mode !== 'fly') startle(); idle = 0; wake(); }
+  });
+  const leave = () => { cur = null; };
+  cv.addEventListener('pointerleave', leave); cv.addEventListener('pointercancel', leave); cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') leave(); });
+  btn.addEventListener('click', () => {
+    if (!reduce) { startle(); return wake(); }
+    aloft = !aloft; // reduced motion: one still frame of the flock in the air, the next back on the wires
+    for (const b of birds) {
+      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd());
+      if (aloft) { b.x = W * .55 + Math.cos(a) * d * W * .28; b.y = H * .3 + Math.sin(a) * d * H * .16; b.vx = Math.cos(a + 1.6); b.vy = Math.sin(a + 1.6); } else { b.x = b.px; b.y = b.py; }
+    }
+    btn.textContent = aloft ? 'Let them land' : 'Startle the flock'; draw();
+  });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
+  new ResizeObserver(build).observe(cv);
+}
+// phy-09 Iron filings (Schibsted Grotesk)
+{
+  const root = document.getElementById('phy-09'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
+  const DT = 1 / 60;
+  const field = (x, y) => { const d = Math.hypot(x, y), ux = x / d, uy = y / d, k = 3 * ux; return [k * ux - 1, k * uy]; }; // a dipole pointing along +x
+  { const [a, b] = field(1, 0), [c, d] = field(0, 1); console.assert(Math.abs(b) < 1e-9 && Math.abs(d) < 1e-9 && a > 0 && c < 0, 'phy-09: the field runs along the axis beside the magnet and back the other way above it'); }
+  let W = 0, H = 0, dpr = 1, marks = [], mag = null, L = 9, quiet = true, seed = 3;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const shake = () => { for (const f of marks) { f.t = rnd() * Math.PI; f.w = 0; } };
+  const pull = f => { // the torque on one filing, or null when friction holds it where it lies
+    const dx = f.x - mag.x, dy = f.y - mag.y, d = Math.hypot(dx, dy); if (d < 18) return null;
+    const s = Math.min(1, (110 / d) ** 2), [bx, by] = field(dx, dy);
+    let diff = Math.atan2(by, bx) - f.t; diff -= Math.round(diff / Math.PI) * Math.PI; // a filing has no head: angles match modulo pi
+    return Math.abs(diff * s) < .03 ? null : [diff, s];
+  };
+  const build = () => {
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    seed = 3; const sp = W < 500 ? 13 : 15; L = sp * .62; marks = [];
+    for (let y = sp / 2; y < H; y += sp) for (let x = sp / 2; x < W; x += sp) marks.push({x: x + (rnd() - .5) * sp * .6, y: y + (rnd() - .5) * sp * .6, t: 0, w: 0});
+    shake(); mag = null; draw();
+  };
+  const step = () => {
+    let moved = false;
+    if (mag) for (const f of marks) {
+      const p = pull(f);
+      if (!p && Math.abs(f.w) < .05) { f.w = 0; continue; }
+      f.w = (f.w + (p ? p[0] * p[1] : 0) * 160 * DT) * .82; f.t += f.w * DT; moved = true;
+    }
+    quiet = !moved;
+  };
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#F4F2EC'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#34383C'; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.beginPath();
+    for (const f of marks) { const dx = Math.cos(f.t) * L / 2, dy = Math.sin(f.t) * L / 2; ctx.moveTo(f.x - dx, f.y - dy); ctx.lineTo(f.x + dx, f.y + dy); }
+    ctx.stroke();
+    if (!mag) return;
+    ctx.save(); ctx.translate(mag.x, mag.y);
+    ctx.fillStyle = '#34383C'; ctx.fillRect(-23, -7, 23, 14); ctx.fillStyle = '#B23A2E'; ctx.fillRect(0, -7, 23, 14);
+    ctx.fillStyle = '#F4F2EC'; ctx.font = "700 10px 'Schibsted Grotesk', Helvetica, Arial, sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('S', -11.5, .5); ctx.fillText('N', 11.5, .5); ctx.restore();
+  };
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((!quiet) && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const moveTo = (x, y) => {
+    mag = {x: Math.min(W - 24, Math.max(24, x)), y: Math.min(H - 8, Math.max(8, y))};
+    if (reduce) { for (const f of marks) { const p = pull(f); if (p) f.t += p[0]; } return draw(); } // reduced motion: the filings jump straight to where they settle
+    quiet = false; wake();
+  };
+  cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); moveTo(e.clientX - r.left, e.clientY - r.top); });
+  cv.addEventListener('focus', () => { if (!mag) moveTo(W / 2, H / 2); });
+  cv.addEventListener('keydown', e => {
+    const d = {ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20]}[e.key];
+    if (!d) return; e.preventDefault(); moveTo((mag ? mag.x : W / 2) + d[0], (mag ? mag.y : H / 2) + d[1]);
+  });
+  root.querySelector('button').addEventListener('click', () => { shake(); draw(); if (mag) moveTo(mag.x, mag.y); });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
+  new ResizeObserver(build).observe(cv);
+  document.fonts.ready.then(draw);
+}
+// phy-10 Toss the cards (Yeseva One)
+{
+  const root = document.getElementById('phy-10'), table = root.querySelector('.p10-table');
+  const cards = [...root.querySelectorAll('.p10-card')].map(el => ({el, x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0, hw: 0, hh: 0}));
+  const DT = 1 / 60, FR = .955, RUB = 10, SPOT = [[.12, .2, -8], [.88, .24, 6], [.5, .5, -3], [.22, .8, 10], [.78, .76, -6]];
+  const slide = c => { // a little drag plus a constant rub, so a card stops dead instead of creeping
+    const s = Math.hypot(c.vx, c.vy), k = s ? Math.max(0, s - RUB) / s * FR : 0;
+    c.vx *= k; c.vy *= k; c.w = Math.abs(c.w) < 2 ? 0 : c.w * .93;
+    c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.w * DT;
+  };
+  { const c = {x: 0, y: 0, vx: 1000, vy: 0, a: 0, w: 300}; for (let i = 0; i < 120; i++) slide(c); console.assert(c.vx === 0 && c.w === 0 && c.x > 100, 'phy-10: a flicked card slides and comes to rest'); }
+  let W = 0, H = 0, z = 1, held = null, trail = [], laid = false;
+  const clampX = (c, x) => Math.min(W - c.hw, Math.max(c.hw, x)), clampY = (c, y) => Math.min(H - c.hh, Math.max(c.hh, y));
+  const place = c => { c.el.style.transform = `translate(${(c.x - c.hw).toFixed(1)}px,${(c.y - c.hh).toFixed(1)}px) rotate(${c.a.toFixed(2)}deg)`; };
+  const walls = c => {
+    if (c.x < c.hw) { c.x = c.hw; if (c.vx < 0) { c.vx *= -.5; c.w += c.vy * .05; } }
+    if (c.x > W - c.hw) { c.x = W - c.hw; if (c.vx > 0) { c.vx *= -.5; c.w -= c.vy * .05; } }
+    if (c.y < c.hh) { c.y = c.hh; if (c.vy < 0) { c.vy *= -.5; c.w -= c.vx * .05; } }
+    if (c.y > H - c.hh) { c.y = H - c.hh; if (c.vy > 0) { c.vy *= -.5; c.w += c.vx * .05; } }
+  };
+  const step = () => { for (const c of cards) if (!held || held.c !== c) { slide(c); walls(c); } };
+  const moving = () => cards.some(c => c.vx || c.vy || c.w);
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } cards.forEach(place); if ((moving()) && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const deal = toss => cards.forEach((c, i) => {
+    const [fx, fy, a] = SPOT[i], tx = c.hw + (W - 2 * c.hw) * fx, ty = c.hh + (H - 2 * c.hh) * fy;
+    if (!toss) { Object.assign(c, {x: tx, y: ty, a, vx: 0, vy: 0, w: 0}); return place(c); }
+    Object.assign(c, {x: W / 2, y: H - c.hh, a: 0, vx: (tx - W / 2) * 2.9, vy: (ty - H + c.hh) * 2.9, w: (i % 2 ? 1 : -1) * (120 + i * 40)});
+    place(c);
+  });
+  const measure = () => {
+    W = table.clientWidth; H = table.clientHeight;
+    for (const c of cards) { c.hw = c.el.offsetWidth / 2; c.hh = c.el.offsetHeight / 2; c.x = clampX(c, c.x); c.y = clampY(c, c.y); }
+    if (!laid) { laid = true; deal(false); } else cards.forEach(place);
+  };
+  for (const c of cards) {
+    const local = e => { const r = table.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    c.el.addEventListener('pointerdown', e => {
+      e.preventDefault(); c.el.focus({preventScroll: true}); c.el.setPointerCapture(e.pointerId);
+      const [x, y] = local(e); held = {c, ox: x - c.x, oy: y - c.y}; trail = [{t: e.timeStamp, x: c.x, y: c.y}];
+      c.vx = c.vy = c.w = 0; c.el.style.zIndex = ++z; c.el.style.cursor = 'grabbing';
+    });
+    c.el.addEventListener('pointermove', e => {
+      if (!held || held.c !== c) return;
+      const [x, y] = local(e); c.x = clampX(c, x - held.ox); c.y = clampY(c, y - held.oy);
+      trail.push({t: e.timeStamp, x: c.x, y: c.y}); while (trail.length > 2 && e.timeStamp - trail[0].t > 90) trail.shift();
+      place(c);
+    });
+    const drop = () => {
+      if (!held || held.c !== c) return;
+      const f = trail[0], l = trail[trail.length - 1], dt = (l.t - f.t) / 1000, lim = v => Math.max(-3000, Math.min(3000, v));
+      if (!reduce && dt > 0) { // throw: the release speed over the last 90 ms, spun by where the card was held
+        c.vx = lim((l.x - f.x) / dt); c.vy = lim((l.y - f.y) / dt);
+        c.w = Math.max(-900, Math.min(900, (held.ox * c.vy - held.oy * c.vx) / (c.hw * c.hw) * 40));
+      }
+      held = null; c.el.style.cursor = ''; wake();
+    };
+    c.el.addEventListener('pointerup', drop); c.el.addEventListener('pointercancel', drop);
+    c.el.addEventListener('keydown', e => {
+      const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+      if (!d) return; e.preventDefault(); c.el.style.zIndex = ++z;
+      if (reduce) { c.x = clampX(c, c.x + d[0] * 40); c.y = clampY(c, c.y + d[1] * 40); return place(c); }
+      c.vx += d[0] * 900; c.vy += d[1] * 900; c.w += (d[0] - d[1]) * 120; wake();
+    });
+  }
+  root.querySelector('.p10-ctl button').addEventListener('click', () => { deal(!reduce); wake(); });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(table);
+  new ResizeObserver(measure).observe(table);
+}
+// phy-11 Balance scale (Brygada 1918)
+{
+  const root = document.getElementById('phy-11'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), out = root.querySelector('.p11-out');
+  const DT = 1 / 60, PRICE = 15, YEAR = 150, K = 38, C = 4.6, G = 1600, INK = '#2D2A26', BLUE = '#2F5D8A', PAPER = '#F3EFE6';
+  const target = (L, R) => .3 * Math.tanh((R - L) / 70); // positive: the right (yearly) pan hangs lower
+  { console.assert(target(200, 150) < 0 && target(100, 150) > 0 && target(150, 150) === 0, 'phy-11: the heavier pan goes down');
+    let t = 0, w = 0; for (let i = 0; i < 150; i++) { w += (K * (.2 - t) - C * w) * DT; t += w * DT; }
+    console.assert(Math.abs(t - .2) < .002 && Math.abs(w) < .01, 'phy-11: the beam settles in under three seconds'); }
+  let W = 0, H = 0, dpr = 1, months = 4, landed = 4, drop = null, th = target(4 * PRICE, YEAR), om = 0;
+  const say = () => {
+    const L = landed * PRICE, verdict = L < YEAR ? 'Monthly costs less, so the yearly pan hangs lower.' : L === YEAR ? 'They cost the same, and the beam is level.' : 'Yearly costs less, so the monthly pan hangs lower.';
+    out.textContent = `${landed} ${landed === 1 ? 'month' : 'months'} at £${PRICE}: £${L}. The year: £${YEAR}. ${verdict}`;
+    cv.setAttribute('aria-label', `A balance scale: the monthly pan holds £${L} in £${PRICE} blocks, the yearly pan holds £${YEAR}. ${verdict}`);
+  };
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const px = W / 2, py = H * .2, B = Math.min(W * .38, 250), hang = H * .42, PW = Math.min(130, W * .3), per = W < 500 ? 2 : 3, bw = Math.min(36, PW / per - 4), bh = 18;
+    const ends = [[px - Math.cos(th) * B, py - Math.sin(th) * B], [px + Math.cos(th) * B, py + Math.sin(th) * B]];
+    ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineCap = 'round';
+    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, H - 18); ctx.moveTo(px - 50, H - 18); ctx.lineTo(px + 50, H - 18); ctx.stroke();
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(...ends[0]); ctx.lineTo(...ends[1]); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px, py - 4); ctx.lineTo(px - 9, py + 12); ctx.lineTo(px + 9, py + 12); ctx.closePath(); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ends.forEach(([ex, ey], side) => {
+      const y = ey + hang;
+      ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - PW / 2, y); ctx.moveTo(ex, ey); ctx.lineTo(ex + PW / 2, y); ctx.stroke();
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ex - PW / 2, y); ctx.quadraticCurveTo(ex, y + 8, ex + PW / 2, y); ctx.stroke();
+      ctx.font = "500 15px 'Brygada 1918', Georgia, serif"; ctx.fillStyle = INK; ctx.fillText(side ? 'Yearly' : 'Monthly', ex, y + 24);
+      if (side) {
+        const w = Math.min(PW - 10, 90); ctx.fillStyle = INK; ctx.fillRect(ex - w / 2, y - 38, w, 36);
+        ctx.fillStyle = PAPER; ctx.font = "600 15px 'Brygada 1918', Georgia, serif"; ctx.fillText(`£${YEAR}`, ex, y - 20);
+        return;
+      }
+      const block = (k, lift) => {
+        const row = k / per | 0, col = k % per, bx = ex - (per * (bw + 4) - 4) / 2 + col * (bw + 4), by = y - 2 - (row + 1) * (bh + 2) - lift;
+        ctx.fillStyle = BLUE; ctx.fillRect(bx, by, bw, bh); ctx.fillStyle = PAPER; ctx.font = "600 11px 'Brygada 1918', Georgia, serif"; ctx.fillText(`£${PRICE}`, bx + bw / 2, by + bh / 2 + 1);
+      };
+      for (let k = 0; k < landed; k++) block(k, 0);
+      if (drop) block(months - 1, drop.h);
+    });
+  };
+  const step = () => {
+    if (drop) { drop.v += G * DT; drop.h -= drop.v * DT; if (drop.h <= 0) { drop = null; landed = months; om -= .9; say(); } }
+    om += (K * (target(landed * PRICE, YEAR) - th) - C * om) * DT; th += om * DT;
+  };
+  const still = () => !drop && Math.abs(om) < .0005 && Math.abs(th - target(landed * PRICE, YEAR)) < .0005;
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } if (still()) { th = target(landed * PRICE, YEAR); om = 0; } draw(); if ((!still()) && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  root.querySelector('.p11-ctl').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (+b.dataset.d > 0) { if (months >= 12) return; if (drop) { landed = months; say(); } months++; drop = {h: H * .35, v: 0}; }
+    else { if (months <= 1) return; drop = null; months--; landed = months; om += .5; say(); }
+    if (reduce) { drop = null; landed = months; th = target(landed * PRICE, YEAR); om = 0; say(); return draw(); } // reduced motion: the block lands and the beam tips in one step
+    wake();
+  });
+  const fit = () => { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw(); };
+  say();
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
+  new ResizeObserver(fit).observe(cv);
+  document.fonts.ready.then(draw);
+}
+// phy-12 Rubber-band list (Atkinson Hyperlegible)
+{
+  const root = document.getElementById('phy-12'), box = root.querySelector('.p12-box'), rows = [...box.querySelectorAll('li')];
+  const DT = 1 / 60, K = 170, Z = 2 * Math.sqrt(K);
+  const band = (x, d) => Math.sign(x) * (1 - 1 / (Math.abs(x) * .55 / d + 1)) * d; // the further you pull, the less it gives
+  const spring = (o, v) => { v += (-K * o - Z * v) * DT; return [o + v * DT, v]; }; // critically damped: back without a wobble
+  { let p = 100, w = 0, crossed = false; for (let i = 0; i < 60; i++) { [p, w] = spring(p, w); if (p < 0) crossed = true; }
+    console.assert(band(100, 150) < 100 && band(200, 150) > band(100, 150) && band(1e6, 150) < 150 && !crossed && Math.abs(p) < .5, 'phy-12: the stretch gives less the further you pull and springs back without overshoot'); }
+  let o = 0, v = 0, raw = 0, held = false, timer = 0, ty = 0, drag = null;
+  const atTop = () => box.scrollTop <= 0, atBot = () => box.scrollTop >= box.scrollHeight - box.clientHeight - 1;
+  const show = () => { const n = rows.length; rows.forEach((r, i) => { r.style.transform = o ? `translateY(${(o > 0 ? o * (n - i) / n : o * (i + 1) / n).toFixed(2)}px)` : ''; }); };
+  const pull = dy => { // dy > 0 pulls down; the stretch only grows away from the end you are at
+    if (raw > 0 || (raw === 0 && dy > 0 && atTop())) raw = Math.max(0, raw + dy);
+    else if (raw < 0 || (raw === 0 && dy < 0 && atBot())) raw = Math.min(0, raw + dy);
+    else return false;
+    held = true; o = band(raw, box.clientHeight * .5); v = 0; show(); return true;
+  };
+  const release = () => { held = false; raw = 0; wake(); };
+  let raf = 0, last = 0, acc = 0, seen = false;
+  const tick = now => {
+    raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now;
+    while (acc >= DT && !held) { [o, v] = spring(o, v); acc -= DT; }
+    if (Math.abs(o) < .1 && Math.abs(v) < 1) o = v = 0;
+    show(); if (!held && (o || v) && seen) raf = requestAnimationFrame(tick);
+  };
+  const wake = () => { if (!raf && seen) { last = performance.now(); acc = 0; raf = requestAnimationFrame(tick); } };
+  box.addEventListener('wheel', e => {
+    if (reduce || !pull(-e.deltaY * (e.deltaMode === 1 ? 40 : 1))) return;
+    e.preventDefault(); clearTimeout(timer); timer = setTimeout(release, 140);
+  }, {passive: false});
+  box.addEventListener('pointerdown', e => { if (reduce || e.pointerType !== 'mouse' || e.button) return; drag = e.clientY; box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove', e => {
+    if (drag === null) return;
+    const dy = e.clientY - drag; drag = e.clientY;
+    if (!pull(dy)) box.scrollTop -= dy; // a mouse drag scrolls the list like a finger would
+  });
+  const up = () => { if (drag === null) return; drag = null; if (held) release(); };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, {passive: true});
+  box.addEventListener('touchmove', e => { if (reduce) return; const y = e.touches[0].clientY, dy = y - ty; ty = y; if (pull(dy)) e.preventDefault(); }, {passive: false});
+  box.addEventListener('touchend', () => { if (held) release(); });
+  box.addEventListener('touchcancel', () => { if (held) release(); });
+  box.addEventListener('keydown', e => {
+    if (reduce || held) return;
+    if (['ArrowDown', 'PageDown', 'End', ' '].includes(e.key) && atBot()) { v = -420; wake(); }
+    if (['ArrowUp', 'PageUp', 'Home'].includes(e.key) && atTop()) { v = 420; wake(); }
+  });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) { o = v = raw = 0; held = false; show(); } }).observe(box);
+}
+</script>
+</body>
+</html>
