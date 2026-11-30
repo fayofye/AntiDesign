@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AntiDesign library: physics</title>
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:wght@400;700&family=Brygada+1918:wght@400..700&family=Coiny&family=Federo&family=Fanwood+Text:ital@0;1&family=Gasoek+One&family=Grenze+Gotisch:wght@400..900&family=Jersey+10&family=Rubik+Wet+Paint&family=Schibsted+Grotesk:wght@400..900&family=Yeseva+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300..500&family=Alfa+Slab+One&family=Atkinson+Hyperlegible:wght@400;700&family=Brygada+1918:wght@400..700&family=Federo&family=IBM+Plex+Sans+Condensed:wght@400;600&family=Instrument+Serif:ital@0;1&family=Fanwood+Text:ital@0;1&family=Gilda+Display&family=Grenze+Gotisch:wght@400..900&family=Schibsted+Grotesk:wght@400..900&family=Yeseva+One&display=swap" rel="stylesheet">
 <style>
 /* Shell: the gallery around the specimens. Not part of any specimen; never copy it. */
 body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,system-ui,sans-serif}
@@ -22,25 +22,33 @@ body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,syste
 .replay{position:absolute;top:10px;right:10px;font:600 13px ui-sans-serif,system-ui,sans-serif;padding:8px 12px;min-height:40px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .replay:focus-visible,.index a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* phy-01 Liquid reveal (Rubik Wet Paint) */
-#phy-01 .p01{width:100%;max-width:760px;display:grid;gap:12px}
-#phy-01 h3{margin:0;font:400 clamp(34px,7vw,64px)/1 'Rubik Wet Paint',Impact,sans-serif;color:#3E4A12}
-#phy-01 .p01-sub{margin:0;max-width:60ch;font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
-#phy-01 canvas{display:block;width:100%;aspect-ratio:16/9;min-height:220px;border:2px solid #2B2118;background:#7C8B2E;touch-action:pan-y;cursor:crosshair}
-#phy-01 .p01-ctl{display:flex;flex-wrap:wrap;gap:8px}
-#phy-01 button{min-height:40px;padding:8px 14px;border:2px solid #2B2118;background:#FFFDF7;color:#2B2118;font:700 14px ui-sans-serif,system-ui,sans-serif;cursor:pointer}
-#phy-01 button:focus-visible{outline:3px solid #3E4A12;outline-offset:3px}
-#phy-01 small{font:12px/1.5 ui-monospace,monospace}
-/* phy-02 Knock them around (Gasoek One) */
-#phy-02 .p02{width:100%;max-width:760px;display:grid;gap:12px}
-#phy-02 h3{margin:0;font:400 clamp(30px,6vw,54px)/1 'Gasoek One',Impact,sans-serif;letter-spacing:.01em}
-#phy-02 .p02-sub{margin:0;max-width:60ch;font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
-#phy-02 canvas{display:block;width:100%;aspect-ratio:16/9;min-height:240px;border:2px solid #F1EEE6;background:#D9C49C;touch-action:pan-y;cursor:pointer}
-#phy-02 .p02-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-#phy-02 button{min-height:40px;padding:8px 14px;border:2px solid #F1EEE6;background:transparent;color:#F1EEE6;font:700 14px ui-sans-serif,system-ui,sans-serif;cursor:pointer}
-#phy-02 button:focus-visible{outline:3px solid #D0A83F;outline-offset:3px}
-#phy-02 .p02-fin{font:700 14px ui-monospace,monospace}
-#phy-02 small{font:12px/1.5 ui-monospace,monospace}
+/* phy-01 Liquid reveal (Instrument Serif) */
+#phy-01 .p01{width:100%;max-width:760px;display:grid;gap:14px}
+#phy-01 .p01-kick{margin:0;font:600 12px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#2E4A3B}
+#phy-01 h3{margin:0;font:400 clamp(34px,6vw,56px)/1.02 'Instrument Serif',Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+#phy-01 h3 em{font-style:italic}
+#phy-01 .p01-sub{margin:0;max-width:56ch;font:16px/1.5 ui-sans-serif,system-ui,sans-serif;text-wrap:pretty}
+#phy-01 canvas{display:block;width:100%;aspect-ratio:16/9;min-height:220px;border:1px solid #1E1C19;background:#EFE5C7;touch-action:pan-y;cursor:crosshair}
+#phy-01 .p01-key{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0;padding:0;list-style:none;font:14px/1.4 ui-sans-serif,system-ui,sans-serif}
+#phy-01 .p01-key li::before{content:'';display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border:1px solid #1E1C19;background:var(--sw)}
+#phy-01 .p01-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#phy-01 button{min-height:40px;padding:8px 16px;border:1px solid #1E1C19;background:transparent;color:#1E1C19;font:500 14px ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+#phy-01 button:hover{background:#1E1C19;color:#F1EEE8}
+#phy-01 button:focus-visible{outline:2px solid #2E4A3B;outline-offset:3px}
+#phy-01 .p01-spec{margin:0;font:14px/1.4 ui-monospace,monospace}
+#phy-01 small{font:12px/1.5 ui-monospace,monospace;color:#5A554D}
+/* phy-02 Knock them around (IBM Plex Sans Condensed) */
+#phy-02 .p02{width:100%;max-width:760px;display:grid;gap:14px}
+#phy-02 .p02-kick{margin:0;font:600 13px/1.4 'IBM Plex Sans Condensed','Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#A8431A}
+#phy-02 h3{margin:0;font:600 clamp(30px,5.4vw,48px)/1.05 'IBM Plex Sans Condensed','Arial Narrow',sans-serif;letter-spacing:-.01em;text-wrap:balance}
+#phy-02 .p02-sub{margin:0;max-width:60ch;font:400 17px/1.5 'IBM Plex Sans Condensed','Arial Narrow',sans-serif;text-wrap:pretty}
+#phy-02 canvas{display:block;width:100%;aspect-ratio:16/9;min-height:240px;border:1px solid #14181B;background:#E6E9EA;touch-action:pan-y;cursor:pointer}
+#phy-02 .p02-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#phy-02 button{min-height:40px;padding:8px 16px;border:1px solid #14181B;background:transparent;color:#14181B;font:600 15px 'IBM Plex Sans Condensed','Arial Narrow',sans-serif;cursor:pointer}
+#phy-02 button:hover{background:#14181B;color:#F6F6F4}
+#phy-02 button:focus-visible{outline:2px solid #A8431A;outline-offset:3px}
+#phy-02 .p02-fin{margin:0;font:400 15px/1.4 'IBM Plex Sans Condensed','Arial Narrow',sans-serif}
+#phy-02 small{font:12px/1.5 ui-monospace,monospace;color:#50575C}
 /* phy-03 Particle scatter (Alfa Slab One) */
 #phy-03 .p03{width:100%;max-width:820px;display:grid;gap:12px}
 #phy-03 .p03-kick{margin:0;font:400 clamp(16px,2.4vw,20px)/1.3 'Alfa Slab One',Georgia,serif;letter-spacing:.02em}
@@ -59,19 +67,27 @@ body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,syste
 #phy-04 .p04-sign:focus-visible{outline:3px solid #F2B84B;outline-offset:4px}
 #phy-04 .p04-cap{position:absolute;left:0;right:0;bottom:0;margin:0;font:12px/1.5 ui-monospace,monospace}
 @media (max-width:599px){#phy-04 .p04{height:380px}#phy-04 .p04-sign{width:190px;height:106px}#phy-04 .p04-sign b{font-size:28px}#phy-04 .p04-sign span{font-size:16px}}
-/* phy-05 String curtain (Coiny) */
-#phy-05 .p05{width:100%;max-width:760px;display:grid;gap:12px}
-#phy-05 .p05-scene{position:relative;height:340px}
-#phy-05 .p05-back{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:0 24px;text-align:center}
-#phy-05 h3{margin:0;font:400 clamp(32px,6vw,56px)/1 Coiny,'Arial Rounded MT Bold',sans-serif;color:#E8B23A}
-#phy-05 .p05-back p{margin:0 auto;max-width:34ch;font:400 18px/1.4 Coiny,'Arial Rounded MT Bold',sans-serif}
-#phy-05 .p05-back .p05-small{font:13px/1.4 ui-monospace,monospace}
+/* phy-05 String curtain (Gilda Display) */
+#phy-05 .p05{width:100%;max-width:760px;display:grid;gap:16px}
+#phy-05 .p05-scene{position:relative;height:340px;background:#26232B}
+#phy-05 .p05-back{position:absolute;inset:0;display:grid;place-content:center;gap:12px;padding:0 28px;text-align:center}
+#phy-05 .p05-kick{margin:0;font:500 12px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#C9A45C}
+#phy-05 h3{margin:0;font:400 clamp(34px,6vw,58px)/1.05 'Gilda Display',Georgia,serif;letter-spacing:.01em;color:#EDE6DA}
+#phy-05 .p05-line{margin:0 auto;max-width:40ch;font:400 17px/1.55 'Gilda Display',Georgia,serif;color:#D3CABC}
 #phy-05 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-#phy-05 .p05-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-#phy-05 button{min-height:40px;padding:8px 14px;border:2px solid #F2E3C0;background:transparent;color:#F2E3C0;font:400 15px Coiny,'Arial Rounded MT Bold',sans-serif;cursor:pointer}
-#phy-05 button[aria-pressed=true]{background:#F2E3C0;color:#2B1A12}
-#phy-05 button:focus-visible{outline:3px solid #E8B23A;outline-offset:3px}
-#phy-05 small{font:12px/1.5 ui-monospace,monospace}
+#phy-05 .p05-ctl{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 20px}
+#phy-05 .p05-kind{margin:0;padding:0;border:0;min-width:0}
+#phy-05 .p05-kind legend{padding:0 0 8px;font:500 12px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#C9A45C}
+#phy-05 .p05-opts{display:flex;flex-wrap:wrap;gap:6px}
+#phy-05 .p05-opts label{position:relative}
+#phy-05 .p05-opts input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+#phy-05 .p05-opts span{display:block;min-height:40px;box-sizing:border-box;padding:9px 14px;border:1px solid #5E5766;font:400 15px/1.4 'Gilda Display',Georgia,serif;color:#EDE6DA}
+#phy-05 .p05-opts input:checked+span{background:#EDE6DA;border-color:#EDE6DA;color:#1D1B20}
+#phy-05 .p05-opts input:focus-visible+span{outline:2px solid #C9A45C;outline-offset:2px}
+#phy-05 .p05-tie{min-height:40px;padding:9px 16px;border:1px solid #C9A45C;background:transparent;color:#C9A45C;font:400 15px/1.4 'Gilda Display',Georgia,serif;cursor:pointer}
+#phy-05 .p05-tie[aria-pressed=true]{background:#C9A45C;color:#1D1B20}
+#phy-05 .p05-tie:focus-visible{outline:2px solid #EDE6DA;outline-offset:3px}
+#phy-05 small{font:12px/1.5 ui-monospace,monospace;color:#ABA397}
 /* phy-06 Water ripple (Federo) */
 #phy-06 .p06{width:100%;max-width:760px;display:grid;gap:12px}
 #phy-06 h3{margin:0;font:400 clamp(32px,6vw,58px)/1 Federo,Georgia,serif;letter-spacing:.03em}
@@ -80,15 +96,20 @@ body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,syste
 #phy-06 button{justify-self:start;min-height:40px;padding:8px 14px;border:2px solid #F4F1E6;background:transparent;color:#F4F1E6;font:400 16px Federo,Georgia,serif;cursor:pointer}
 #phy-06 button:focus-visible{outline:3px solid #F4F1E6;outline-offset:3px}
 #phy-06 small{font:12px/1.5 ui-monospace,monospace}
-/* phy-07 Falling sand (Jersey 10) */
-#phy-07 .p07{width:100%;max-width:760px;display:grid;grid-template-columns:1fr 240px;gap:20px 32px;align-items:center}
-#phy-07 h3{margin:0;font:400 clamp(56px,10vw,88px)/.9 'Jersey 10','Courier New',monospace}
-#phy-07 .p07-text p{margin:10px 0;max-width:34ch;font:400 22px/1.2 'Jersey 10','Courier New',monospace}
-#phy-07 .p07-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
-#phy-07 button{min-height:40px;padding:6px 12px;border:2px solid #F5E4B8;background:transparent;color:#F5E4B8;font:400 20px/1 'Jersey 10','Courier New',monospace;cursor:pointer}
-#phy-07 button:focus-visible{outline:3px solid #F0D9A0;outline-offset:3px}
-#phy-07 small{display:block;font:12px/1.5 ui-monospace,monospace}
-#phy-07 canvas{display:block;width:240px;height:336px;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+/* phy-07 Falling sand (Albert Sans) */
+#phy-07 .p07{width:100%;max-width:760px;display:grid;grid-template-columns:1fr 240px;gap:28px 56px;align-items:center}
+#phy-07 .p07-kick{margin:0 0 10px;font:500 12px/1.4 'Albert Sans',Helvetica,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#5B5F61}
+#phy-07 h3{margin:0;font:300 clamp(44px,7vw,64px)/1 'Albert Sans',Helvetica,Arial,sans-serif;letter-spacing:-.01em}
+#phy-07 .p07-line{margin:14px 0 0;max-width:36ch;font:400 17px/1.55 'Albert Sans',Helvetica,Arial,sans-serif}
+#phy-07 .p07-time{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:24px 0 0;padding-top:16px;border-top:1px solid #C9C1B3}
+#phy-07 .p07-time b{font:400 40px/1 'Albert Sans',Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#phy-07 .p07-time span{font:400 15px/1.4 'Albert Sans',Helvetica,Arial,sans-serif;color:#4A4E50}
+#phy-07 .p07-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
+#phy-07 button{min-height:40px;padding:8px 14px;border:1px solid #26292B;background:transparent;color:#26292B;font:500 14px/1.2 'Albert Sans',Helvetica,Arial,sans-serif;cursor:pointer}
+#phy-07 button[data-act=turn]{background:#26292B;color:#EFE9DF}
+#phy-07 button:focus-visible{outline:2px solid #A4642A;outline-offset:3px}
+#phy-07 small{display:block;max-width:52ch;font:12px/1.5 ui-monospace,monospace;color:#5B5F61}
+#phy-07 canvas{display:block;width:240px;height:336px;touch-action:none;cursor:crosshair}
 @media (max-width:599px){#phy-07 .p07{grid-template-columns:1fr;justify-items:center}#phy-07 .p07-text{justify-self:stretch}}
 /* phy-08 Flock (Fanwood Text) */
 #phy-08 .p08{width:100%;max-width:760px;display:grid;gap:12px}
@@ -154,27 +175,30 @@ body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,syste
 <ul class="index"><li><a href="#phy-01">phy-01 Liquid reveal</a></li><li><a href="#phy-02">phy-02 Knock them around</a></li><li><a href="#phy-03">phy-03 Particle scatter</a></li><li><a href="#phy-04">phy-04 Hanging sign</a></li><li><a href="#phy-05">phy-05 String curtain</a></li><li><a href="#phy-06">phy-06 Water ripple</a></li><li><a href="#phy-07">phy-07 Falling sand</a></li><li><a href="#phy-08">phy-08 Flock</a></li><li><a href="#phy-09">phy-09 Iron filings</a></li><li><a href="#phy-10">phy-10 Toss the cards</a></li><li><a href="#phy-11">phy-11 Balance scale</a></li><li><a href="#phy-12">phy-12 Rubber-band list</a></li></ul>
 
 <article class="spec" id="phy-01" data-name="Liquid reveal">
-<header><h2><code>phy-01</code> Liquid reveal</h2><p><b>Use it when:</b> the product takes one layer off another: a stripper, a cleaner, a restorer, any before and after. <b>Change:</b> both pictures, the brush size, how fast it heals.</p></header>
-<div class="stage" style="background:#EFE8DA;color:#2B2118">
+<header><h2><code>phy-01</code> Liquid reveal</h2><p><b>Use it when:</b> the product takes one layer off another: a stripper, a cleaner, a restorer, any before and after. <b>Change:</b> both surfaces, the brush size, how fast it heals.</p></header>
+<div class="stage" style="background:#F1EEE8;color:#1E1C19">
   <div class="p01">
-    <h3>Stripwell</h3>
-    <p class="p01-sub">A sample paint stripper. Move across the door to stir the old green off; it creeps back in a few seconds.</p>
-    <canvas role="img" aria-label="A door panel painted avocado green. Stirring the cursor across it wipes the paint away in swirls and shows bare oak grain underneath; the paint flows back after a few seconds."></canvas>
-    <div class="p01-ctl"><button type="button" data-act="stir">Stir</button><button type="button" data-act="repaint">Repaint</button></div>
-    <small>Both pictures are drawn in code. Rubik Wet Paint · OFL · fallback Impact.</small>
+    <p class="p01-kick">Stripwell · a sample paint stripper</p>
+    <h3>Back to the grain, <em>without heat.</em></h3>
+    <p class="p01-sub">Brush it on, let it work, lift the old coats in one pass. Move across the panel to work the gel in; the coating settles back after a few seconds.</p>
+    <canvas role="img" aria-label="A door panel in cream gloss paint, chipped through in places to an older green coat. Stirring the cursor across it wipes the paint away in swirls and shows bare oak grain underneath; the paint settles back after a few seconds."></canvas>
+    <ul class="p01-key"><li style="--sw:#EFE5C7">Before: cream gloss over an older green coat</li><li style="--sw:#C99B68">After: bare oak, ready to oil</li></ul>
+    <div class="p01-ctl"><button type="button" data-act="stir">Stir</button><button type="button" data-act="repaint">Repaint</button><p class="p01-spec">Stripwell Gel · 1 L · lifts up to six coats · sample</p></div>
+    <small>Both surfaces are drawn in code. Instrument Serif · OFL · fallback Georgia.</small>
   </div>
 </div>
 </article>
 
 <article class="spec" id="phy-02" data-name="Knock them around">
-<header><h2><code>phy-02</code> Knock them around</h2><p><b>Use it when:</b> the product is a pile of small physical things: parts, sweets, tiles, toys. <b>Change:</b> the shapes, their finishes, gravity and bounce.</p></header>
-<div class="stage" style="background:#1F2A2E;color:#F1EEE6">
+<header><h2><code>phy-02</code> Knock them around</h2><p><b>Use it when:</b> the product is a pile of small physical things: parts, sweets, tiles, toys. <b>Change:</b> the parts, their finishes, gravity and bounce.</p></header>
+<div class="stage" style="background:#F6F6F4;color:#14181B">
   <div class="p02">
-    <h3>Thread &amp; Hex</h3>
-    <p class="p02-sub">A sample fastener shop. Sweep through the tray to knock the stock about; each click changes the finish.</p>
-    <canvas role="img" aria-label="A pegboard tray of hex nuts and washers that tumble under gravity. Moving the cursor through them shoves them with its speed; clicking changes their finish."></canvas>
-    <div class="p02-ctl"><button type="button" data-act="shove">Shove</button><button type="button" data-act="finish">Change finish</button><span class="p02-fin" aria-live="polite">Finish: zinc</span></div>
-    <small>Gasoek One · OFL · fallback Impact.</small>
+    <p class="p02-kick">Thread &amp; Hex · a sample fastener supplier</p>
+    <h3>Metric fasteners in four finishes.</h3>
+    <p class="p02-sub">Move through the tray to stir the stock. Click the tray, or Change finish, to see the same parts in another plating.</p>
+    <canvas role="img" aria-label="A catalogue tray of M8 hex nuts and washers that tumble under gravity. Moving the cursor through them shoves them with its speed; clicking changes their finish."></canvas>
+    <div class="p02-ctl"><button type="button" data-act="shove">Shove</button><button type="button" data-act="finish">Change finish</button><p class="p02-fin" aria-live="polite">M8 hex nut, DIN 934, and M8 washer, DIN 125 · <b>zinc-plated</b> · sample</p></div>
+    <small>IBM Plex Sans Condensed · OFL · fallback Arial Narrow.</small>
   </div>
 </div>
 </article>
@@ -203,18 +227,28 @@ body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,syste
 </article>
 
 <article class="spec" id="phy-05" data-name="String curtain">
-<header><h2><code>phy-05</code> String curtain</h2><p><b>Use it when:</b> something sits behind a doorway: a back room, a members' area, a launch. <b>Change:</b> the bead colours, string count, what is behind it.</p></header>
-<div class="stage" style="background:#2B1A12;color:#F2E3C0">
+<header><h2><code>phy-05</code> String curtain</h2><p><b>Use it when:</b> something sits behind a doorway: a back room, a members' area, a launch. <b>Change:</b> the materials on offer, their colours and weights, what is behind it.</p></header>
+<div class="stage" style="background:#1D1B20;color:#EDE6DA">
   <div class="p05">
     <div class="p05-scene">
       <div class="p05-back">
-        <h3>Back Room Records</h3>
-        <p>Behind the curtain: three listening decks, free for twenty minutes each.</p>
-        <p class="p05-small">A sample record shop.</p>
+        <p class="p05-kick">Ardent Hall · a sample members' club</p>
+        <h3>The Listening Room</h3>
+        <p class="p05-line">One turntable, a wall of records and eight chairs. Members and their guests, Thursday to Saturday from 7 pm (sample hours).</p>
       </div>
-      <canvas role="img" aria-label="A bead curtain of orange, mustard, brown and cream strings hanging over the text. The cursor parts the strings and they sway back together."></canvas>
+      <canvas role="img" aria-label="A curtain of glass beads hanging in a doorway over the words behind it. Moving the cursor through it parts the strands, and they swing back together."></canvas>
     </div>
-    <div class="p05-ctl"><button type="button" aria-pressed="false">Tie the curtain back</button><small>Coiny · OFL · fallback Arial Rounded MT Bold.</small></div>
+    <div class="p05-ctl">
+      <fieldset class="p05-kind"><legend>Curtain</legend><div class="p05-opts">
+        <label><input type="radio" name="p05-kind" value="glass" checked><span>Glass beads</span></label>
+        <label><input type="radio" name="p05-kind" value="chain"><span>Ball chain</span></label>
+        <label><input type="radio" name="p05-kind" value="pvc"><span>PVC strips</span></label>
+        <label><input type="radio" name="p05-kind" value="linen"><span>Linen</span></label>
+        <label><input type="radio" name="p05-kind" value="timber"><span>Timber beads</span></label>
+      </div></fieldset>
+      <button type="button" class="p05-tie" aria-pressed="false">Tie the curtain back</button>
+    </div>
+    <small>Move through the curtain to part it. Each material has its own weight and swing. Gilda Display · OFL · fallback Georgia.</small>
   </div>
 </div>
 </article>
@@ -233,29 +267,31 @@ body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,syste
 </article>
 
 <article class="spec" id="phy-07" data-name="Falling sand">
-<header><h2><code>phy-07</code> Falling sand</h2><p><b>Use it when:</b> time, quantity or filling up is the story: a timer, a quota, a deadline. <b>Change:</b> the vessel's shape, grain colours, how much it holds.</p></header>
-<div class="stage" style="background:#3B2416;color:#F5E4B8">
+<header><h2><code>phy-07</code> Falling sand</h2><p><b>Use it when:</b> time, quantity or filling up is the story: a timer, a quota, a deadline. <b>Change:</b> the vessel's shape, grain colours, how much it holds, what the reading counts.</p></header>
+<div class="stage" style="background:#EFE9DF;color:#26292B">
   <div class="p07">
     <div class="p07-text">
+      <p class="p07-kick">A sample public sauna</p>
       <h3>Löyly</h3>
-      <p>A sample public sauna. One turn of the glass is a fifteen-minute round.</p>
+      <p class="p07-line">Turn the glass as you sit down. When the last grain falls, cool off outside, then come back for another round.</p>
+      <p class="p07-time"><b>00:00</b><span>Turn the glass to start a round.</span></p>
       <div class="p07-ctl"><button type="button" data-act="turn">Turn the glass</button><button type="button" data-act="pour">Pour a handful</button><button type="button" data-act="reset">Reset</button></div>
-      <small>Hover or press inside the glass to pour more sand. Jersey 10 · OFL · fallback Courier New.</small>
+      <small>Hover or press inside the glass to pour more sand. Here the glass runs in seconds; the reading scales the sand still on top to a fifteen-minute round. Albert Sans · OFL · fallback Helvetica.</small>
     </div>
-    <canvas width="80" height="112" role="img" aria-label="An hourglass with pine ends. Sand falls through the narrow neck and piles up in the lower bulb."></canvas>
+    <canvas role="img" aria-label="An hourglass between oak ends and two dark posts. Fine sand runs through the narrow neck and piles up in the lower bulb."></canvas>
   </div>
 </div>
 </article>
 
 <article class="spec" id="phy-08" data-name="Flock">
-<header><h2><code>phy-08</code> Flock</h2><p><b>Use it when:</b> a crowd, a community or a migration is the product. <b>Change:</b> the creatures, where they roost, the flocking weights.</p></header>
+<header><h2><code>phy-08</code> Flock</h2><p><b>Use it when:</b> a crowd, a community or a migration is the product, and the logo should arrive the way they do. <b>Change:</b> the creatures, the mark they form, where they roost, the flocking weights.</p></header>
 <div class="stage" style="background:#EDE6DA;color:#2A2233">
   <div class="p08">
     <h3>Fen Walks</h3>
-    <p class="p08-sub"><i>Sample dusk walks to watch the starlings come in.</i> Move near the birds on the wires to put them up; they wheel about and settle again.</p>
-    <canvas role="img" aria-label="Starlings sitting on two telephone wires against a dusk sky. Moving the cursor near them puts them up in a flock that wheels about, avoids the cursor and settles back onto the wires."></canvas>
+    <p class="p08-sub"><i>Sample dusk walks to watch the starlings come in.</i> Move over the sky to put them up: they wheel in and spell the walk's name, and go back to the wires when you keep still.</p>
+    <canvas role="img" aria-label="Starlings sitting on two telephone wires against a dusk sky. Moving the cursor over the sky puts them up: they burst off the wires, wheel round and settle into the Fen Walks logo, the name in italic with a rule beneath it. They hold it while the cursor moves, part around it, and go back to the wires after three seconds of stillness."></canvas>
     <button type="button">Startle the flock</button>
-    <small>Fanwood Text · OFL · fallback Georgia.</small>
+    <small>The mark is a sample. Fanwood Text · OFL · fallback Georgia.</small>
   </div>
 </div>
 </article>
@@ -338,34 +374,62 @@ body{margin:0;background:#E8E8E3;color:#141414;font:16px/1.5 ui-sans-serif,syste
 
 <script>
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// phy-01 Liquid reveal (Rubik Wet Paint)
+// phy-01 Liquid reveal (Instrument Serif)
 {
   const root = document.getElementById('phy-01'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
-  const C = 5, DT = 1 / 60, heal = v => Math.max(0, v * .985 - .0015);
+  const C = 3, DT = 1 / 60, heal = v => Math.max(0, v * .985 - .0015);
   { let v = 1, n = 0; while (v > 0 && n < 1000) { v = heal(v); n++; } console.assert(n < 200, 'phy-01: a full wipe heals within about three seconds'); }
+  const hash = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  const noise = (x, y) => { // value noise, smooth between integer lattice points
+    const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  const fbm = (x, y) => noise(x, y) * .5 + noise(x * 2.1 + 5, y * 2.1) * .3 + noise(x * 4.3, y * 4.3 + 9) * .2;
+  { let lo = 1, hi = 0; for (let i = 0; i < 500; i++) { const n = fbm(i * .37, i * .91); lo = Math.min(lo, n); hi = Math.max(hi, n); } console.assert(lo >= 0 && hi <= 1 && hi - lo > .3, 'phy-01: the grain noise stays in range and varies'); }
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const oak = (x, y) => { // growth rings running along the panel, latewood lines, long pores and the odd ray fleck
+    const t = y * .07 + fbm(x * .004, y * .018) * 7 + fbm(x * .0012, y * .004) * 4;
+    const late = Math.pow(.5 + .5 * Math.sin(t * Math.PI * 2), 6), fleck = noise(x * .03, y * .5) > .86 ? .14 : 0;
+    return mix([216, 178, 131], [138, 90, 50], Math.min(1, late * .55 + noise(x * .45, y * .08) * .2 + fbm(x * .008, y * .06) * .15) - fleck);
+  };
+  const gloss = (x, y) => { // cream gloss: faint brush marks, a broad sheen from the top left, a little age lower down
+    const k = (noise(x * .6, y * .01) - .5) * .018 + (fbm(x * .003, y * .004) - .5) * .04 + Math.max(0, 1 - Math.hypot(x / W - .25, y / H - .2) * 1.6) * .045 - y / H * .03;
+    return [239 * (1 + k), 229 * (1 + k), 199 * (1 + k)];
+  };
   const under = document.createElement('canvas'), coat = document.createElement('canvas'), layer = document.createElement('canvas'), mc = document.createElement('canvas');
   let W = 0, H = 0, dpr = 1, gw = 0, gh = 0, m = new Float32Array(0), img = null, drops = [], peak = 0, seed = 11;
   const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const tex = fn => { // a surface drawn pixel by pixel at CSS size; the canvas scales it up
+    const w = Math.max(1, Math.round(W)), h = Math.max(1, Math.round(H)), t = document.createElement('canvas'); t.width = w; t.height = h;
+    const g = t.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+    for (let y = 0, n = 0; y < h; y++) for (let x = 0; x < w; x++, n += 4) { const c = fn(x, y); d[n] = c[0]; d[n + 1] = c[1]; d[n + 2] = c[2]; d[n + 3] = 255; }
+    g.putImageData(im, 0, 0); return t;
+  };
+  const panel = (g, hi, lo) => { // the door's raised panel: a bevel lit from the top left
+    const x0 = W * .07, y0 = H * .12, x1 = W * .93, y1 = H * .88, b = Math.max(7, H * .035);
+    const face = (pts, c) => { g.fillStyle = c; g.beginPath(); for (const [x, y] of pts) g.lineTo(x, y); g.closePath(); g.fill(); };
+    face([[x0, y0], [x1, y0], [x1 - b, y0 + b], [x0 + b, y0 + b]], hi); face([[x0, y0], [x0 + b, y0 + b], [x0 + b, y1 - b], [x0, y1]], hi);
+    face([[x0, y1], [x0 + b, y1 - b], [x1 - b, y1 - b], [x1, y1]], lo); face([[x1, y0], [x1, y1], [x1 - b, y1 - b], [x1 - b, y0 + b]], lo);
+    g.strokeStyle = lo; g.lineWidth = 1; g.strokeRect(x0, y0, x1 - x0, y1 - y0); g.strokeRect(x0 + b, y0 + b, x1 - x0 - 2 * b, y1 - y0 - 2 * b);
+  };
   const paint = () => {
     for (const c of [under, coat, layer]) { c.width = cv.width; c.height = cv.height; }
     seed = 11;
     let g = under.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#C8955A'; g.fillRect(0, 0, W, H); g.lineWidth = 1.2;
-    for (let y = -20; y < H + 20; y += 5) { // oak grain: wavy lines that bunch round two knots
-      g.strokeStyle = `rgba(120,72,30,${.15 + rnd() * .35})`; g.beginPath();
-      for (let x = 0; x <= W + 8; x += 8) {
-        const k = 18 * Math.exp(-((x - W * .3) ** 2 + (y - H * .4) ** 2) / (2 * (H * .18) ** 2)) - 14 * Math.exp(-((x - W * .72) ** 2 + (y - H * .7) ** 2) / (2 * (H * .14) ** 2));
-        g.lineTo(x, y + Math.sin(x / 90 + y / 40) * 3 + k);
-      }
-      g.stroke();
-    }
-    g.strokeStyle = 'rgba(90,52,20,.6)'; g.lineWidth = 3; g.strokeRect(W * .08, H * .12, W * .84, H * .76);
+    g.drawImage(tex(oak), 0, 0, W, H); panel(g, 'rgba(255,228,184,.2)', 'rgba(70,40,15,.3)');
     g = coat.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#7C8B2E'; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 160; i++) { g.fillStyle = rnd() < .5 ? 'rgba(255,255,220,.06)' : 'rgba(40,50,0,.08)'; g.fillRect(rnd() * W, rnd() * H, 40 + rnd() * 160, 2 + rnd() * 4); }
-    g.strokeStyle = 'rgba(52,60,14,.7)'; g.lineWidth = 1;
-    for (let i = 0; i < 14; i++) { let x = rnd() * W, y = rnd() * H; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) g.lineTo(x += (rnd() - .5) * 40, y += (rnd() - .5) * 40); g.stroke(); }
-    g.strokeStyle = 'rgba(40,46,8,.55)'; g.lineWidth = 3; g.strokeRect(W * .08, H * .12, W * .84, H * .76);
+    g.drawImage(tex(gloss), 0, 0, W, H); panel(g, 'rgba(255,255,255,.4)', 'rgba(110,95,70,.2)');
+    for (let i = 0; i < 22; i++) { // small flakes chipped through to the older green coat, almost all where the panel meets its frame
+      const onEdge = rnd() < .85, side = rnd() * 4 | 0, s = rnd();
+      const x = onEdge ? [W * (.07 + .86 * s), W * .93, W * (.07 + .86 * s), W * .07][side] + (rnd() - .5) * 6 : W * (.12 + .76 * rnd());
+      const y = onEdge ? [H * .12, H * (.12 + .76 * s), H * .88, H * (.12 + .76 * s)][side] + (rnd() - .5) * 6 : H * (.16 + .68 * rnd());
+      const r = 1.5 + rnd() * rnd() * (onEdge ? 7 : 3), long = side % 2 ? [1, 2.2] : [2.2, 1], pts = [];
+      for (let k = 0; k < 13; k++) { const a = k / 13 * Math.PI * 2, q = r * (.35 + rnd() * .9); pts.push([x + Math.cos(a) * q * long[0], y + Math.sin(a) * q * long[1]]); }
+      g.beginPath(); for (const [px, py] of pts) g.lineTo(px, py); g.closePath();
+      g.fillStyle = '#6F7B5A'; g.fill(); g.strokeStyle = 'rgba(52,54,36,.55)'; g.lineWidth = .6; g.stroke();
+      g.save(); g.translate(-.6, -.6); g.strokeStyle = 'rgba(255,253,244,.75)'; g.stroke(); g.restore(); // the cream coat's lifted lip
+    }
   };
   const stamp = (x, y, r, k) => {
     const x0 = Math.max(0, (x - r) / C | 0), x1 = Math.min(gw - 1, (x + r) / C | 0), y0 = Math.max(0, (y - r) / C | 0), y1 = Math.min(gh - 1, (y + r) / C | 0);
@@ -395,7 +459,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     g.globalCompositeOperation = 'copy'; g.drawImage(coat, 0, 0);
     g.globalCompositeOperation = 'destination-out'; g.drawImage(mc, 0, 0, gw * C * dpr, gh * C * dpr);
     g.globalCompositeOperation = 'source-over';
-    ctx.drawImage(under, 0, 0); ctx.drawImage(layer, 0, 0);
+    ctx.drawImage(under, 0, 0);
+    ctx.shadowColor = 'rgba(72,48,24,.4)'; ctx.shadowBlur = 3 * dpr; ctx.shadowOffsetY = dpr; // the paint's own thickness casts a thin shadow onto the bare wood
+    ctx.drawImage(layer, 0, 0);
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   };
   let raf = 0, last = 0, acc = 0, seen = false;
   const busy = () => drops.length > 0 || peak > 0;
@@ -426,16 +493,19 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'repaint') { m.fill(0); drops = []; peak = 0; draw(); return; }
     if (reduce) { for (let a = 0; a < 12; a += .4) stamp(W / 2 + Math.cos(a) * a * 6, H / 2 + Math.sin(a) * a * 4, 26, 1); draw(); return; }
+    stamp(W / 2, H / 2, 34, 1); // the gel goes on in the middle first
     for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; drops.push({x: W / 2 + Math.cos(a) * 20, y: H / 2 + Math.sin(a) * 20, vx: -Math.sin(a) * 420, vy: Math.cos(a) * 420, r: 24, life: 1.1, spin: .05}); }
     peak = 1; wake();
   });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
   new ResizeObserver(fit).observe(cv);
 }
-// phy-02 Knock them around (Gasoek One)
+// phy-02 Knock them around (IBM Plex Sans Condensed)
 {
-  const root = document.getElementById('phy-02'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), out = root.querySelector('.p02-fin');
-  const DT = 1 / 60, G = 1500, FIN = [['zinc', '#B9C0C4', '#5E676C'], ['brass', '#D0A83F', '#6E5410'], ['copper', '#C0714A', '#6A3417'], ['black oxide', '#3A3D40', '#101213']];
+  const root = document.getElementById('phy-02'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), out = root.querySelector('.p02-fin b');
+  const DT = 1 / 60, G = 1500, FIN = [ // name, then light, face, dark, edge and bore colours for metal lit from the top left
+    ['zinc-plated', '#EEF2F5', '#C5CDD3', '#77828A', '#56606A', '#262C31'], ['black oxide', '#6E7378', '#45494E', '#1C1E21', '#111315', '#0A0B0C'],
+    ['brass', '#F2D98E', '#CDA950', '#80621F', '#5E4612', '#2E2410'], ['A4 stainless', '#F4F5F5', '#D4D7D9', '#8E9497', '#6A7073', '#303437']];
   const separate = (a, b, e) => {
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, o = a.r + b.r - d;
     if (o <= 0) return;
@@ -449,7 +519,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   };
   { const a = {x: 0, y: 0, r: 10, vx: 50, vy: 0, w: 0}, b = {x: 15, y: 0, r: 10, vx: -50, vy: 0, w: 0}; separate(a, b, .4);
     console.assert(Math.hypot(b.x - a.x, b.y - a.y) >= 19.99 && a.vx < 0 && b.vx > 0 && Math.abs(a.vx + b.vx) < 1e-9, 'phy-02: overlapping parts separate, bounce apart and keep their momentum'); }
-  let W = 0, H = 0, dpr = 1, fin = 0, bodies = [], quiet = 0, cur = null, lt = 0;
+  let W = 0, H = 0, dpr = 1, fin = 0, bodies = [], quiet = 0, cur = null, lt = 0, idle = 0; // idle: steps since the last push
   const fill = () => {
     const n = W < 500 ? 14 : 22; bodies = [];
     for (let i = 0; i < n; i++) { const r = (W < 500 ? 13 : 18) + (i * 7 % 5) * 2.4; bodies.push({x: r + (i * 37 % 100) / 100 * (W - 2 * r), y: -i * 26 - r, r, vx: 0, vy: 0, a: i, w: 0, nut: i % 5 !== 0, px: 0, py: 0}); }
@@ -478,41 +548,62 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (Math.hypot(b.vx, b.vy) < 40) { b.vx *= .7; b.vy *= .7; b.w *= .7; } // slow parts lose energy fast, so a pile comes to rest
     }
     quiet = move < .12 ? quiet + 1 : 0;
+    if (++idle > 240) quiet = Math.max(quiet, 40); // a pile still jittering four seconds after the last push is put to rest
     if (quiet >= 40) for (const b of bodies) b.vx = b.vy = b.w = 0;
     if (cur) cur.on = false;
   };
+  const disc = r => { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); };
   const draw = () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#D9C49C'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#B49B70';
-    for (let y = 12; y < H; y += 24) for (let x = 12; x < W; x += 24) { ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill(); }
-    const [, f, e] = FIN[fin];
-    ctx.lineWidth = 2;
+    ctx.fillStyle = '#E6E9EA'; ctx.fillRect(0, 0, W, H);
+    ctx.lineWidth = 1; // a cutting-mat grid: 10 px minor, 50 px major
+    for (const [step, a] of [[10, .05], [50, .1]]) {
+      ctx.strokeStyle = `rgba(20,24,27,${a})`; ctx.beginPath();
+      for (let x = step; x < W; x += step) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); }
+      for (let y = step; y < H; y += step) { ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); }
+      ctx.stroke();
+    }
+    const [, light, face, dark, edge, bore] = FIN[fin];
     for (const b of bodies) {
+      ctx.fillStyle = 'rgba(20,24,27,.16)'; ctx.beginPath(); ctx.arc(b.x + 1.5, b.y + 2.5, b.r * .97, 0, Math.PI * 2); ctx.fill(); // a soft contact shadow
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
-      ctx.fillStyle = f; ctx.strokeStyle = e; ctx.beginPath();
-      if (b.nut) for (let k = 0; k < 6; k++) ctx.lineTo(Math.cos(k * Math.PI / 3) * b.r, Math.sin(k * Math.PI / 3) * b.r);
-      else ctx.arc(0, 0, b.r, 0, 7);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, b.r * .45, 0, 7); ctx.fillStyle = '#D9C49C'; ctx.fill(); ctx.stroke();
+      const la = Math.PI * 1.25 - b.a, lx = Math.cos(la) * b.r, ly = Math.sin(la) * b.r; // the light stays at the top left as the part turns
+      const lit = (a, z) => { const g = ctx.createLinearGradient(lx, ly, -lx, -ly); g.addColorStop(0, a); g.addColorStop(1, z); return g; };
+      ctx.strokeStyle = edge; ctx.lineWidth = .8;
+      if (b.nut) { // hex nut, top view: chamfered corners, flat bearing face, threaded bore
+        ctx.beginPath(); for (let k = 0; k < 6; k++) ctx.lineTo(Math.cos(k * Math.PI / 3) * b.r, Math.sin(k * Math.PI / 3) * b.r); ctx.closePath();
+        ctx.fillStyle = lit(face, dark); ctx.fill(); ctx.stroke();
+        disc(b.r * .86); ctx.fillStyle = lit(light, face); ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = .5; ctx.stroke();
+        disc(b.r * .5); ctx.fillStyle = lit(dark, light); ctx.fill();
+        disc(b.r * .41); ctx.fillStyle = bore; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = .7;
+        for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(0, 0, b.r * (.22 + k * .06), .4 + k, 2.4 + k); ctx.stroke(); }
+      } else { // flat washer: a turned face with lathe rings and a plain hole
+        disc(b.r); ctx.fillStyle = lit(face, dark); ctx.fill(); ctx.stroke();
+        disc(b.r * .94); ctx.fillStyle = lit(light, face); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = .6;
+        for (let k = 0; k < 3; k++) { disc(b.r * (.66 + k * .09)); ctx.stroke(); }
+        disc(b.r * .54); ctx.fillStyle = lit(dark, face); ctx.fill();
+        disc(b.r * .5); ctx.fillStyle = '#C9CED1'; ctx.fill(); // the hole shows the mat beneath
+      }
       ctx.restore();
     }
   };
   let raf = 0, last = 0, acc = 0, seen = false;
   const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((quiet < 40) && seen) raf = requestAnimationFrame(tick); };
   const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  const settle = () => { quiet = 0; for (let i = 0; i < 3000 && quiet < 40; i++) step(); draw(); };
+  const settle = () => { quiet = 0; idle = 0; for (let i = 0; i < 3000 && quiet < 40; i++) step(); draw(); };
   const fit = () => {
     const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     fill(); settle(); // the stock starts at rest in the tray; only a shove or the cursor moves it
   };
-  const finish = () => { fin = (fin + 1) % FIN.length; out.textContent = 'Finish: ' + FIN[fin][0]; draw(); };
+  const finish = () => { fin = (fin + 1) % FIN.length; out.textContent = FIN[fin][0]; draw(); };
   cv.addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, dt = Math.max(8, e.timeStamp - lt) / 1000, clamp = v => Math.max(-2500, Math.min(2500, v));
     cur = cur && lt ? {x, y, vx: clamp((x - cur.x) / dt), vy: clamp((y - cur.y) / dt), on: !reduce} : {x, y, vx: 0, vy: 0, on: false};
     lt = e.timeStamp;
-    if (!reduce) { quiet = 0; wake(); }
+    if (!reduce) { quiet = 0; idle = 0; wake(); }
   });
   cv.addEventListener('pointerleave', () => { cur = null; lt = 0; });
   cv.addEventListener('click', finish);
@@ -520,7 +611,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'finish') return finish();
     for (const p of bodies) { p.vx += (Math.random() - .5) * 900; p.vy -= 300 + Math.random() * 500; p.w += (Math.random() - .5) * 20; }
-    quiet = 0; reduce ? settle() : wake();
+    quiet = 0; idle = 0; reduce ? settle() : wake();
   });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
   new ResizeObserver(fit).observe(cv);
@@ -671,55 +762,110 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(box);
   new ResizeObserver(build).observe(box);
 }
-// phy-05 String curtain (Coiny)
+// phy-05 String curtain (Gilda Display)
 {
-  const root = document.getElementById('phy-05'), scene = root.querySelector('.p05-scene'), cv = scene.querySelector('canvas'), ctx = cv.getContext('2d'), btn = root.querySelector('button');
-  const DT = 1 / 60, G = 1500 * DT * DT, DAMP = .93, SEG = 13, R = 44, INK = ['#E06A2B', '#E8B23A', '#8A5530', '#F2E3C0', '#B5402A'];
-  const fall = s => { for (const p of s) { if (p.pin) { p.px = p.x; p.py = p.y; continue; } const vx = (p.x - p.px) * DAMP, vy = (p.y - p.py) * DAMP; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G; } };
-  const link = (s, iters) => {
-    for (let k = 0; k < iters; k++) for (let i = 1; i < s.length; i++) {
-      const a = s[i - 1], b = s[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, f = (d - SEG) / d, wa = a.pin ? 0 : b.pin ? 1 : .5, wb = b.pin ? 0 : a.pin ? 1 : .5;
+  const root = document.getElementById('phy-05'), scene = root.querySelector('.p05-scene'), cv = scene.querySelector('canvas'), ctx = cv.getContext('2d'), btn = root.querySelector('.p05-tie');
+  const DT = 1 / 60, G = 1500 * DT * DT, R = 40;
+  // each material: link length, strand spacing, strip width, weight (times gravity), velocity kept each step (air drag), constraint passes (stiffness)
+  const KINDS = {
+    glass: {label: 'glass beads', seg: 12, gap: 19, w: 0, g: 1, keep: .93, iters: 6},
+    chain: {label: 'steel ball chain', seg: 6, gap: 13, w: 0, g: 1.6, keep: .955, iters: 8},
+    pvc: {label: 'clear PVC strips', seg: 18, gap: 62, w: 74, g: 1.2, keep: .9, iters: 10},
+    linen: {label: 'linen ribbons', seg: 14, gap: 26, w: 17, g: 1.15, keep: .89, iters: 5},
+    timber: {label: 'timber beads', seg: 15, gap: 21, w: 0, g: 1.3, keep: .94, iters: 6}
+  };
+  let k = KINDS.glass, kind = 'glass';
+  const fall = (s, m) => { for (const p of s) { if (p.pin) { p.px = p.x; p.py = p.y; continue; } const vx = (p.x - p.px) * m.keep, vy = (p.y - p.py) * m.keep; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G * m.g; } };
+  const link = (s, m) => {
+    for (let it = 0; it < m.iters; it++) for (let i = 1; i < s.length; i++) {
+      const a = s[i - 1], b = s[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, f = (d - m.seg) / d, wa = a.pin ? 0 : b.pin ? 1 : .5, wb = b.pin ? 0 : a.pin ? 1 : .5;
       a.x += dx * f * wa; a.y += dy * f * wa; b.x -= dx * f * wb; b.y -= dy * f * wb;
     }
   };
-  { const s = Array.from({length: 10}, (_, j) => ({x: j ? 30 : 0, y: j * SEG, px: j ? 30 : 0, py: j * SEG, pin: !j}));
-    for (let k = 0; k < 900; k++) { fall(s); link(s, 6); }
-    console.assert(Math.abs(s[9].x) < 1, 'phy-05: a string pushed aside sways back to hang straight'); }
+  for (const m of Object.values(KINDS)) {
+    const s = Array.from({length: 10}, (_, j) => ({x: j ? 30 : 0, y: j * m.seg, px: j ? 30 : 0, py: j * m.seg, pin: !j}));
+    for (let i = 0; i < 1500; i++) { fall(s, m); link(s, m); }
+    console.assert(Math.abs(s[9].x) < 1, `phy-05: a strand of ${m.label} pushed aside sways back to hang straight`);
+  }
   let W = 0, H = 0, dpr = 1, strings = [], tied = false, cur = null, quiet = 99;
   const build = () => {
     const r = scene.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    const S = Math.max(14, Math.min(44, Math.round(W / 18))), n = Math.floor((H - 12) / SEG), gap = W / S, ty = H * .62, reach = n * SEG * .88;
+    const S = Math.max(4, Math.round(W / k.gap)), n = Math.floor((H - 14) / k.seg), gap = W / S, ty = H * .62, reach = n * k.seg * .88;
     strings = Array.from({length: S}, (_, i) => {
-      const x = gap * (i + .5), s = Array.from({length: n + 1}, (_, j) => ({x, y: 4 + j * SEG, px: x, py: 4 + j * SEG, pin: j === 0}));
-      const side = i < S / 2 ? 10 + i * 2.5 : W - 10 - (S - 1 - i) * 2.5, dy = ty - 4;
-      const tx = x + Math.sign(side - x) * Math.min(Math.abs(side - x), Math.sqrt(Math.max(0, reach * reach - dy * dy))); // a string can only be tied back as far as it reaches
-      s.tie = {p: s[Math.min(n - 1, Math.ceil(Math.hypot(tx - x, dy) / SEG * 1.08))], x: tx, y: ty};
+      const x = gap * (i + .5), s = Array.from({length: n + 1}, (_, j) => ({x, y: 8 + j * k.seg, px: x, py: 8 + j * k.seg, pin: j === 0}));
+      const side = i < S / 2 ? 10 + i * 2.5 : W - 10 - (S - 1 - i) * 2.5, dy = ty - 8;
+      const tx = x + Math.sign(side - x) * Math.min(Math.abs(side - x), Math.sqrt(Math.max(0, reach * reach - dy * dy))); // a strand can only be tied back as far as it reaches
+      s.tie = {p: s[Math.min(n - 1, Math.ceil(Math.hypot(tx - x, dy) / k.seg * 1.08))], x: tx, y: ty};
       return s;
     });
     quiet = 0; reduce ? settle() : (draw(), wake());
   };
   const step = () => {
-    let m = 0;
+    let m = 0; const reachR = R + k.w / 2; // a wide strip is pushed by its edge, not its middle
     for (const s of strings) {
-      fall(s);
-      if (cur) for (const p of s) { const dx = p.x - cur.x, dy = p.y - cur.y, d = Math.hypot(dx, dy); if (!p.pin && d < R && d > 0) { p.x = cur.x + dx / d * R; p.y = cur.y + dy / d * R; } }
+      fall(s, k);
+      if (cur) for (const p of s) { const dx = p.x - cur.x, dy = p.y - cur.y, d = Math.hypot(dx, dy); if (!p.pin && d < reachR && d > 0) { p.x = cur.x + dx / d * reachR; p.y = cur.y + dy / d * reachR; } }
       const t = s.tie;
       if (tied) { t.p.pin = true; t.p.x += (t.x - t.p.x) * .2; t.p.y += (t.y - t.p.y) * .2; } else t.p.pin = false;
-      link(s, 6);
+      link(s, k);
       for (const p of s) m = Math.max(m, Math.abs(p.x - p.px) + Math.abs(p.y - p.py));
     }
     quiet = m < .08 ? quiet + 1 : 0;
     if (quiet >= 30) for (const s of strings) for (const p of s) { p.px = p.x; p.py = p.y; }
   };
+  const path = s => s.forEach((p, j) => j ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  const dots = (s, r, dx = 0, dy = 0) => { for (let j = 1; j < s.length; j++) { ctx.moveTo(s[j].x + dx + r, s[j].y + dy); ctx.arc(s[j].x + dx, s[j].y + dy, r, 0, 7); } };
+  const ribbon = (s, w) => { // a strip of width w laid along the strand; returns its two edges
+    const L = [], Rt = [];
+    for (let j = 0; j < s.length; j++) {
+      const a = s[Math.max(0, j - 1)], b = s[Math.min(s.length - 1, j + 1)], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d * w / 2, ny = dx / d * w / 2;
+      L.push([s[j].x + nx, s[j].y + ny]); Rt.push([s[j].x - nx, s[j].y - ny]);
+    }
+    ctx.beginPath(); L.forEach(([x, y], j) => j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); for (let j = Rt.length - 1; j >= 0; j--) ctx.lineTo(Rt[j][0], Rt[j][1]); ctx.closePath();
+    return [L, Rt];
+  };
+  const DRAW = {
+    glass() {
+      ctx.strokeStyle = 'rgba(237,230,218,.22)'; ctx.lineWidth = .8; ctx.beginPath(); strings.forEach(path); ctx.stroke();
+      ctx.beginPath(); for (const s of strings) dots(s, 4.4);
+      ctx.fillStyle = 'rgba(178,204,214,.30)'; ctx.fill(); ctx.strokeStyle = 'rgba(226,238,242,.6)'; ctx.lineWidth = .9; ctx.stroke();
+      ctx.beginPath(); for (const s of strings) dots(s, 1.2, -1.6, -1.6); ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fill();
+    },
+    chain() {
+      ctx.beginPath(); for (const s of strings) dots(s, 2.5);
+      ctx.fillStyle = '#8F969B'; ctx.fill(); ctx.strokeStyle = '#4F555A'; ctx.lineWidth = .6; ctx.stroke();
+      ctx.beginPath(); for (const s of strings) dots(s, .9, -.8, -.9); ctx.fillStyle = '#F1F4F5'; ctx.fill();
+    },
+    pvc() {
+      for (const s of strings) {
+        const [L, Rt] = ribbon(s, k.w);
+        ctx.fillStyle = 'rgba(206,228,236,.13)'; ctx.fill(); ctx.strokeStyle = 'rgba(214,234,240,.45)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); s.forEach((_, j) => { const x = L[j][0] * .72 + Rt[j][0] * .28, y = L[j][1] * .72 + Rt[j][1] * .28; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 4; ctx.stroke(); // the sheen a quarter in from one edge
+        ctx.fillStyle = '#3A3640'; ctx.fillRect(s[0].x - k.w / 2 + 3, 6, k.w - 6, 8); // the clamp that holds it to the rail
+      }
+    },
+    linen() {
+      strings.forEach((s, i) => { ribbon(s, k.w); ctx.fillStyle = i % 2 ? '#D8CDB8' : '#CDBFA6'; ctx.fill(); ctx.strokeStyle = 'rgba(29,27,32,.28)'; ctx.lineWidth = .8; ctx.stroke(); });
+    },
+    timber() {
+      ctx.strokeStyle = 'rgba(237,230,218,.2)'; ctx.lineWidth = .8; ctx.beginPath(); strings.forEach(path); ctx.stroke();
+      for (const [c, ink] of [[0, '#B38B5D'], [1, '#6E4C33']]) {
+        ctx.beginPath();
+        strings.forEach((s, i) => { for (let j = 1; j < s.length; j++) if ((i + j) % 2 === c) {
+          const a = s[j - 1], b = s[j], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, t = Math.atan2(b.y - a.y, b.x - a.x), rx = k.seg * .42;
+          ctx.moveTo(mx + Math.cos(t) * rx, my + Math.sin(t) * rx); ctx.ellipse(mx, my, rx, 3.6, t, 0, 7);
+        } });
+        ctx.fillStyle = ink; ctx.fill(); ctx.strokeStyle = 'rgba(20,14,10,.35)'; ctx.lineWidth = .6; ctx.stroke();
+      }
+    }
+  };
   const draw = () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#6B4424'; ctx.fillRect(0, 0, W, 8);
-    strings.forEach((s, i) => {
-      ctx.strokeStyle = '#3C2616'; ctx.lineWidth = 1; ctx.beginPath(); s.forEach((p, j) => j ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
-      for (let j = 1; j < s.length; j++) { ctx.fillStyle = INK[(i + j) % 5]; ctx.beginPath(); ctx.arc(s[j].x, s[j].y, 4.2, 0, 7); ctx.fill(); }
-    });
-    if (tied) { ctx.fillStyle = '#F2E3C0'; for (const x of [4, W - 12]) ctx.fillRect(x, H * .62 - 12, 8, 24); }
+    DRAW[kind]();
+    ctx.fillStyle = '#7D6740'; ctx.fillRect(0, 0, W, 8); ctx.fillStyle = '#C9A45C'; ctx.fillRect(0, 2, W, 1.5); // the brass rail
+    if (tied) { ctx.fillStyle = '#C9A45C'; for (const x of [3, W - 9]) ctx.fillRect(x, H * .62 - 12, 6, 24); }
   };
   let raf = 0, last = 0, acc = 0, seen = false;
   const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((quiet < 30) && seen) raf = requestAnimationFrame(tick); };
@@ -732,8 +878,13 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     tied = !tied; btn.setAttribute('aria-pressed', tied); btn.textContent = tied ? 'Let the curtain fall' : 'Tie the curtain back';
     quiet = 0; reduce ? settle() : wake();
   });
+  root.querySelector('.p05-kind').addEventListener('change', e => {
+    kind = e.target.value; k = KINDS[kind];
+    cv.setAttribute('aria-label', `A curtain of ${k.label} hanging in a doorway over the words behind it. Moving the cursor through it parts the strands, and they swing back together.`);
+    build();
+  });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(scene);
-  new ResizeObserver(build).observe(scene);
+  new ResizeObserver(() => build()).observe(scene);
 }
 // phy-06 Water ripple (Federo)
 {
@@ -802,25 +953,25 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
   Promise.resolve(document.fonts.load('40px Federo')).catch(() => {}).then(() => new ResizeObserver(fit).observe(cv));
 }
-// phy-07 Falling sand (Jersey 10)
+// phy-07 Falling sand (Albert Sans)
 {
-  const root = document.getElementById('phy-07'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
-  const GW = 80, GH = 112, CX = 39.5, MID = 55.5, NECK = 1.2, MAXW = 34, FULL = 1800, CAP = 2400, DT = 1 / 60;
-  const SAND = [0xFFA0D9F0, 0xFF87C9E6, 0xFF74BBDD, 0xFFB8E4F5]; // little-endian ABGR: #F0D9A0 #E6C987 #DDBB74 #F5E4B8
-  const inside = (x, y) => { if (y < 3 || y > GH - 4) return false; const t = Math.min(1, Math.abs(y - MID) / (MID - 4)); return Math.abs(x - CX) <= NECK + (MAXW - NECK) * (1 - (1 - t) ** 2.2); };
-  const grid = new Uint8Array(GW * GH), base = new Uint32Array(GW * GH), img = ctx.createImageData(GW, GH), px = new Uint32Array(img.data.buffer);
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
-    const i = y * GW + x, inn = inside(x, y), cap = (y < 3 || y > GH - 4) && Math.abs(x - CX) < 37;
-    const edge = !inn && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inside(x + a, y + b));
-    grid[i] = inn ? 0 : 1;
-    base[i] = inn ? 0xFF101A2A : cap ? 0xFF629BC8 : edge ? 0xFFB0CBD9 : 0xFF16243B;
-  }
-  const walls = grid.slice();
+  const root = document.getElementById('phy-07'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), clock = root.querySelector('.p07-time b'), note = root.querySelector('.p07-time span');
+  const CW = 240, CH = 336, CELL = 2, GW = CW / CELL, GH = CH / CELL, CX = (GW - 1) / 2, MID = (GH - 1) / 2, TOP = 11, BOT = GH - 12, NECK = 1.4, MAXW = 44, DT = 1 / 60, ROUND = 15 * 60;
+  const half = y => { // the glass's half-width at a row: round bulbs that close in a little at the ends
+    const t = Math.min(1, Math.abs(y - MID) / (MID - TOP)), end = Math.max(0, (t - .82) / .18);
+    return NECK + (MAXW - NECK) * (1 - Math.cos(Math.PI * t)) / 2 * (1 - .14 * end * end);
+  };
+  { let worst = 0; for (let y = TOP; y < MID; y++) worst = Math.max(worst, Math.abs(Math.floor(half(y)) - Math.floor(half(y + 1)))); console.assert(worst <= 1, 'phy-07: the funnel is steeper than the sand, so none is left on a ledge'); }
+  const inside = (x, y) => y >= TOP && y <= BOT && Math.abs(x - CX) <= half(y);
+  const grid = new Uint8Array(GW * GH);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) grid[y * GW + x] = inside(x, y) ? 0 : 1;
+  const walls = grid.slice(); let room = 0; for (const v of walls) if (!v) room++;
+  const FULL = Math.round(room * .4), CAP = Math.round(room * .5);
   let flip = 0, grains = 0, quiet = true;
   const gen = g => { // one generation, bottom row first, alternating sweep direction so piles stay symmetric
     let moved = 0; flip ^= 1;
-    for (let y = GH - 2; y >= 0; y--) for (let k = 0; k < GW; k++) {
-      const x = flip ? k : GW - 1 - k, i = y * GW + x, v = g[i];
+    for (let y = GH - 2; y >= 0; y--) for (let n = 0; n < GW; n++) {
+      const x = flip ? n : GW - 1 - n, i = y * GW + x, v = g[i];
       if (v < 2) continue;
       const d = i + GW;
       if (g[d] === 0) { g[d] = v; g[i] = 0; moved++; continue; }
@@ -836,42 +987,82 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     for (let y = GH - 1; y >= 0 && grains < FULL; y--) for (let x = 0; x < GW && grains < FULL; x++) if (grid[y * GW + x] === 0) { grid[y * GW + x] = 2 + (x * 7 + y * 3) % 4; grains++; }
   };
   reset();
-  { const g = grid.slice(); g.reverse(); const before = tally(g); for (let k = 0; k < 60; k++) gen(g); console.assert(tally(g) === before && before === FULL, 'phy-07: sand falls without gaining or losing a grain'); }
-  const draw = () => { for (let i = 0; i < grid.length; i++) px[i] = grid[i] > 1 ? SAND[grid[i] - 2] : base[i]; ctx.putImageData(img, 0, 0); };
+  { const g = grid.slice(); g.reverse(); const before = tally(g); for (let n = 0; n < 60; n++) gen(g); console.assert(tally(g) === before && before === FULL, 'phy-07: sand falls without gaining or losing a grain'); }
+  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  console.assert(fmt(ROUND) === '15:00' && fmt(61) === '01:01', 'phy-07: the reading is minutes and seconds');
+  const SAND = [0xFF7EB4D8, 0xFF6FA8CF, 0xFF91C2E2, 0xFF669EC7]; // little-endian ABGR: #D8B47E #CFA86F #E2C291 #C79E66
+  const off = document.createElement('canvas'); off.width = GW; off.height = GH;
+  const octx = off.getContext('2d'), img = octx.createImageData(GW, GH), px = new Uint32Array(img.data.buffer), dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = CW * dpr; cv.height = CH * dpr;
+  const glass = () => { // the glass's edge, traced from the same profile the sand obeys
+    const l = [], r = [];
+    for (let y = TOP; y <= BOT + 1; y += .25) { const hw = half(Math.min(BOT, Math.max(TOP, y - .5))); l.push([(CX - hw - .25) * CELL, y * CELL]); r.push([(CX + hw + 1.25) * CELL, y * CELL]); }
+    ctx.beginPath(); l.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); for (let i = r.length - 1; i >= 0; i--) ctx.lineTo(r[i][0], r[i][1]); ctx.closePath();
+    return [l, r];
+  };
+  const shine = (pts, from, to) => { ctx.beginPath(); pts.slice(from, to).forEach(([x, y], i) => i ? ctx.lineTo(x + 7, y) : ctx.moveTo(x + 7, y)); ctx.stroke(); };
+  const read = () => {
+    let top = 0, all = 0; const cut = Math.ceil(MID) * GW;
+    for (let i = 0; i < grid.length; i++) if (grid[i] > 1) { all++; if (i < cut) top++; }
+    const t = fmt(all ? Math.round(ROUND * top / all) : 0), say = top ? 'left in this round' : 'Turn the glass to start a round.';
+    if (clock.textContent !== t) clock.textContent = t;
+    if (note.textContent !== say) note.textContent = say;
+  };
+  const draw = () => {
+    for (let i = 0; i < grid.length; i++) px[i] = grid[i] > 1 ? SAND[grid[i] - 2] : 0;
+    octx.putImageData(img, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, CW, CH);
+    const [l, r] = glass(); ctx.fillStyle = 'rgba(198,214,220,.28)'; ctx.fill();
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 0, 0, CW, CH);
+    glass(); ctx.strokeStyle = 'rgba(38,41,43,.55)'; ctx.lineWidth = 1.25; ctx.stroke();
+    ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2.5; const n = l.length;
+    shine(l, Math.round(n * .06), Math.round(n * .34)); shine(l, Math.round(n * .7), Math.round(n * .94)); // highlights down the left of each bulb
+    // the frame: oak ends with a little grain, and two dark posts
+    const x0 = (CX - MAXW - 6) * CELL, x1 = (CX + MAXW + 7) * CELL;
+    for (const [y0, y1] of [[0, TOP * CELL], [(BOT + 1) * CELL, CH]]) {
+      ctx.fillStyle = '#B48A5C'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.strokeStyle = 'rgba(110,78,46,.4)'; ctx.lineWidth = .8; ctx.beginPath();
+      for (let g = 1; g < 4; g++) { const y = y0 + (y1 - y0) * g / 4; ctx.moveTo(x0 + 4, y); ctx.bezierCurveTo(x0 + 60, y - 1.5, x1 - 80, y + 1.5, x1 - 4, y); }
+      ctx.stroke(); ctx.fillStyle = '#8E6A43'; ctx.fillRect(x0, y0, x1 - x0, 1); ctx.fillRect(x0, y1 - 1, x1 - x0, 1);
+    }
+    for (const x of [(CX - MAXW - 3.5) * CELL, (CX + MAXW + 3) * CELL]) { ctx.fillStyle = '#2E3133'; ctx.fillRect(x, TOP * CELL, 4, (BOT + 1 - TOP) * CELL); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(x + 1, TOP * CELL, 1, (BOT + 1 - TOP) * CELL); }
+    read();
+  };
   const step = () => { quiet = gen(grid) + gen(grid) === 0; };
   let raf = 0, last = 0, acc = 0, seen = false;
   const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((!quiet) && seen) raf = requestAnimationFrame(tick); };
   const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  const go = () => { quiet = false; if (!reduce) return wake(); for (let k = 0; k < 8000 && gen(grid); k++); draw(); }; // reduced motion: jump to where the sand ends up
+  const go = () => { quiet = false; if (!reduce) return wake(); for (let n = 0; n < 20000 && gen(grid); n++); draw(); }; // reduced motion: jump to where the sand ends up
   const pour = (gx, gy, r, most) => {
     let added = 0;
     for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
-      const x = gx + i, y = gy + j, k = y * GW + x;
-      if (added < most && grains < CAP && x >= 0 && y >= 0 && x < GW && y < GH && grid[k] === 0 && (i * 7 + j * 3 + grains) % 3 !== 0) { grid[k] = 2 + (x + y + grains) % 4; grains++; added++; }
+      const x = gx + i, y = gy + j, n = y * GW + x;
+      if (added < most && grains < CAP && x >= 0 && y >= 0 && x < GW && y < GH && grid[n] === 0 && (i * 7 + j * 3 + grains) % 3 !== 0) { grid[n] = 2 + (x + y + grains) % 4; grains++; added++; }
     }
     if (added) go();
   };
-  const at = e => { const r = cv.getBoundingClientRect(); pour((e.clientX - r.left) / r.width * GW | 0, (e.clientY - r.top) / r.height * GH | 0, 2, 4); };
+  const at = e => { const r = cv.getBoundingClientRect(); pour((e.clientX - r.left) / r.width * GW | 0, (e.clientY - r.top) / r.height * GH | 0, 2, 5); };
   cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) at(e); });
   cv.addEventListener('pointerdown', at);
   root.querySelector('.p07-ctl').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'turn') grid.reverse(); // the glass is symmetric, so turning it is reversing the grid
     if (b.dataset.act === 'reset') reset();
-    if (b.dataset.act === 'pour') { for (let y = 5; y < 20; y += 2) pour(CX | 0, y, 9, 30); }
+    if (b.dataset.act === 'pour') { for (let y = TOP + 4; y < TOP + 30; y += 2) pour(CX | 0, y, 13, 60); }
     go(); draw();
   });
   draw();
+  document.fonts.ready.then(draw);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
 }
 // phy-08 Flock (Fanwood Text)
 {
   const root = document.getElementById('phy-08'), cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), btn = root.querySelector('button');
-  const DT = 1 / 60, SEP = 14, SEE = 46, MAXV = 190, MINV = 80, AVOID = 110;
+  const DT = 1 / 60, SEP = 9, SEE = 36, MAXV = 300, G = 12.8, MARK = 'Fen Walks', HEAD = -.2; // G: the arrival gain; near its place a bird is a critically damped spring
   const steer = (b, list) => {
     let sx = 0, sy = 0, ax = 0, ay = 0, cx = 0, cy = 0, n = 0;
     for (const o of list) {
-      if (o === b) continue;
+      if (o === b || o.on) continue;
       const dx = o.x - b.x, dy = o.y - b.y, d2 = dx * dx + dy * dy;
       if (d2 < SEP * SEP) { const d = Math.sqrt(d2) || .01; sx -= dx / d * (SEP - d); sy -= dy / d * (SEP - d); }
       if (d2 < SEE * SEE) { ax += o.vx; ay += o.vy; cx += o.x; cy += o.y; n++; }
@@ -880,41 +1071,79 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (n) { fx += (ax / n - b.vx) * 1.6 + (cx / n - b.x) * 1.2; fy += (ay / n - b.vy) * 1.6 + (cy / n - b.y) * 1.2; }
     return [fx, fy];
   };
+  const arrive = (dx, dy, vx, vy, w) => { // full speed far off; near the place the wanted speed shrinks with distance
+    const d = Math.hypot(dx, dy) || 1, s = Math.min(MAXV, d * G / 4);
+    return [(dx / d * s - vx) * G * w, (dy / d * s - vy) * G * w];
+  };
   { const p = {x: 0, y: 0, vx: 0, vy: 0}, q = {x: 5, y: 0, vx: 0, vy: 0}; console.assert(steer(p, [p, q])[0] < 0, 'phy-08: birds that crowd each other push apart'); }
-  let W = 0, H = 0, dpr = 1, birds = [], mode = 'roost', idle = 0, cur = null, aloft = false, seed = 5;
+  { let x = 300, v = 0; for (let i = 0; i < 150; i++) { const [a] = arrive(-x, 0, v, 0, 1); v += a * DT; x += v * DT; } console.assert(Math.abs(x) < .5 && Math.abs(v) < 2, 'phy-08: a bird flies in and settles on its place'); }
+  let W = 0, H = 0, dpr = 1, bs = 1, AVOID = 44, birds = [], mode = 'roost', t = 0, cur = null, quiet = true, seed = 5, timer = 0;
   const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const wire = (k, x) => H * (.55 + k * .17) + H * .06 * (1 - (2 * x / W - 1) ** 2);
-  const build = () => {
-    const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    seed = 5; const n = W < 500 ? 56 : 110, per = Math.ceil(n / 2);
-    birds = Array.from({length: n}, (_, i) => { const k = i % 2, x = 16 + (W - 32) * ((i >> 1) + .5 + (rnd() - .5) * .6) / per, y = wire(k, x) - 3; return {x, y, vx: 0, vy: 0, px: x, py: y}; });
-    mode = 'roost'; aloft = false; btn.textContent = 'Startle the flock'; draw();
-  };
-  const startle = () => { mode = 'fly'; idle = 0; for (const b of birds) { b.vx = (rnd() - .5) * 140; b.vy = -110 - rnd() * 90; } };
-  const step = () => {
-    if (mode === 'fly') {
-      idle += DT;
-      for (const b of birds) {
-        let [fx, fy] = steer(b, birds);
-        if (b.x < 30) fx += (30 - b.x) * 8; if (b.x > W - 30) fx -= (b.x - W + 30) * 8;
-        if (b.y < 24) fy += (24 - b.y) * 8; if (b.y > H * .8) fy -= (b.y - H * .8) * 8;
-        if (cur) { const dx = b.x - cur.x, dy = b.y - cur.y, d = Math.hypot(dx, dy) || 1; if (d < AVOID) { fx += dx / d * (AVOID - d) * 30; fy += dy / d * (AVOID - d) * 30; } }
-        b.vx += fx * DT; b.vy += fy * DT;
-        const s = Math.hypot(b.vx, b.vy) || 1, k = Math.min(MAXV, Math.max(MINV, s)) / s; b.vx *= k; b.vy *= k;
-      }
-      for (const b of birds) { b.x += b.vx * DT; b.y += b.vy * DT; }
-      if (idle > 3.5) mode = 'land';
-    } else if (mode === 'land') {
-      let home = 0;
-      for (const b of birds) {
-        const dx = b.px - b.x, dy = b.py - b.y, d = Math.hypot(dx, dy);
-        if (d < .5) { b.x = b.px; b.y = b.py; b.vx = b.vy = 0; home++; continue; }
-        const want = Math.min(MAXV, d * 2.5); b.vx += (dx / d * want - b.vx) * .1; b.vy += (dy / d * want - b.vy) * .1;
-        b.x += b.vx * DT; b.y += b.vy * DT;
-      }
-      if (home === birds.length) mode = 'roost';
+  const mark = n => { // about n places: the wordmark, sampled from a copy drawn off screen, and a row of birds beneath it like the wire they came off
+    const w = Math.round(W), h = Math.round(H), oc = document.createElement('canvas'); oc.width = w; oc.height = h; const o = oc.getContext('2d');
+    o.font = "100px 'Fanwood Text', Georgia, serif"; const fs = Math.min(h * .34, 100 * w * .8 / o.measureText(MARK).width);
+    o.font = `${fs}px 'Fanwood Text', Georgia, serif`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.lineJoin = 'round';
+    const cy = h * .3, tw = o.measureText(MARK).width;
+    o.lineWidth = fs * .09; o.fillText(MARK, w / 2, cy); o.strokeText(MARK, w / 2, cy); // thickened, so each stroke takes enough birds to read
+    let a = o.getImageData(0, 0, w, h).data, area = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 127) area++;
+    const sp = Math.sqrt(area / (n * .85)), out = [];
+    for (let y = sp / 2; y < h; y += sp) for (let x = sp / 2; x < w; x += sp) {
+      const px = Math.round(x + (rnd() - .5) * sp * .4), py = Math.round(y + (rnd() - .5) * sp * .4);
+      if (px >= 0 && py >= 0 && px < w && py < h && a[(py * w + px) * 4 + 3] > 127) out.push({x: px, y: py});
     }
+    const ry = Math.round(cy + fs * .55), x0 = w / 2 - tw * .4, x1 = w / 2 + tw * .4;
+    o.fillRect(x0 - 2, ry - 2, x1 - x0 + 4, 4); a = o.getImageData(0, 0, w, h).data;
+    for (let x = x0; x <= x1; x += sp * 1.05) out.push({x: Math.round(x), y: ry});
+    return {out, inside: (x, y) => a[(Math.round(y) * w + Math.round(x)) * 4 + 3] > 127};
+  };
+  const build = force => {
+    const r = cv.getBoundingClientRect();
+    if (!r.width || (!force && birds.length && Math.round(r.width) === Math.round(W) && Math.round(r.height) === Math.round(H))) return;
+    W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2); bs = W < 500 ? .8 : 1; AVOID = 44 * bs; // the gap the birds leave round the cursor
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    seed = 5; const {out, inside} = mark(W < 500 ? 230 : 420), n = out.length, per = Math.ceil(n / 2);
+    const perches = Array.from({length: n}, (_, i) => { const k = i % 2, x = 12 + (W - 24) * ((i >> 1) + .5 + (rnd() - .5) * .5) / per; return {x, y: wire(k, x) - 3 * bs}; });
+    out.sort((p, q) => p.x - q.x); perches.sort((p, q) => p.x - q.x); // left of the wire flies to the left of the mark, so the flock does not cross itself
+    birds = out.map((p, i) => ({x: perches[i].x, y: perches[i].y, vx: 0, vy: 0, px: perches[i].x, py: perches[i].y, gx: p.x, gy: p.y, h: 0, turn: 0, ph: rnd() * 7, on: true}));
+    console.assert(n > 40 && birds.every(b => inside(b.gx, b.gy) && b.py < H), 'phy-08: every bird has a perch and a place inside the mark');
+    mode = 'roost'; clearTimeout(timer); draw();
+  };
+  const startle = () => { mode = 'fly'; t = 0; for (const b of birds) { b.on = false; b.vx += (rnd() - .5) * 260 + (b.x - W / 2) * .5; b.vy += -200 - rnd() * 180; } };
+  const goHome = () => { // after three still seconds they leave the mark for the wires, each to its own spot
+    if (mode !== 'fly') return;
+    if (reduce) { for (const b of birds) { b.x = b.px; b.y = b.py; b.on = true; } mode = 'roost'; return draw(); }
+    mode = 'home'; t = 0; for (const b of birds) { b.vx += (rnd() - .5) * 90; b.vy -= 50 + rnd() * 70; } wake();
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(goHome, 3000); };
+  const step = () => {
+    t += DT; let busy = false;
+    const home = mode === 'home', w = Math.min(1, Math.max(0, home ? (t - .15) / .5 : (t - .3) / .9)); // a beat of pure flight before each bird turns for its place
+    for (const b of birds) {
+      if (b.on) continue;
+      const dx = (home ? b.px : b.gx) - b.x, dy = (home ? b.py : b.gy) - b.y, d = Math.hypot(dx, dy);
+      let [fx, fy] = arrive(dx, dy, b.vx, b.vy, w);
+      if (d > 30) { // the flock holds together until each bird is close to its own place
+        const [sx, sy] = steer(b, birds), k = 1 - w * .7; fx += sx * k; fy += sy * k;
+        if (b.x < 30) fx += (30 - b.x) * 8; if (b.x > W - 30) fx -= (b.x - W + 30) * 8; if (b.y < 20) fy += (20 - b.y) * 8;
+      }
+      if (cur && !home) { const ex = b.x - cur.x, ey = b.y - cur.y, e = Math.hypot(ex, ey) || 1; if (e < AVOID) { fx += ex / e * (AVOID - e) * 60; fy += ey / e * (AVOID - e) * 60; } }
+      b.vx += fx * DT; b.vy += fy * DT;
+      const s = Math.hypot(b.vx, b.vy) || 1;
+      if (s > MAXV) { b.vx *= MAXV / s; b.vy *= MAXV / s; } else if (w < .3 && s < 120) { b.vx *= 120 / s; b.vy *= 120 / s; } // still bursting: nobody hovers
+    }
+    for (const b of birds) {
+      if (b.on) continue;
+      b.x += b.vx * DT; b.y += b.vy * DT;
+      const s = Math.hypot(b.vx, b.vy), gx = home ? b.px : b.gx, gy = home ? b.py : b.gy;
+      const near = !home && Math.abs(gx - b.x) + Math.abs(gy - b.y) < 30;
+      if (near) { let dh = HEAD - b.h; dh -= Math.round(dh / (2 * Math.PI)) * 2 * Math.PI; b.h += dh * .08; b.turn *= .8; }
+      else if (s > 8) { let dh = Math.atan2(b.vy, b.vx) - b.h; dh -= Math.round(dh / (2 * Math.PI)) * 2 * Math.PI; b.h += dh * .35; b.turn = b.turn * .8 + dh * .2; } else b.turn *= .8;
+      if (Math.abs(gx - b.x) + Math.abs(gy - b.y) < .5 && s < 3 && w === 1 && (home || !cur || Math.hypot(b.x - cur.x, b.y - cur.y) >= AVOID)) { b.x = gx; b.y = gy; b.vx = b.vy = 0; b.turn = 0; b.rest = !home; if (home) b.on = true; }
+      else { busy = true; b.rest = false; b.ph += DT * (10 + s / 25); }
+    }
+    if (home && birds.every(b => b.on)) mode = 'roost';
+    quiet = !busy;
   };
   const draw = () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -922,35 +1151,42 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = '#1D1824'; ctx.lineWidth = 1.2;
     for (const k of [0, 1]) { ctx.beginPath(); for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, wire(k, x)); ctx.stroke(); }
-    ctx.fillStyle = ctx.strokeStyle = '#140F1A'; ctx.lineWidth = 1.6;
-    for (const b of birds) {
-      ctx.save(); ctx.translate(b.x, b.y);
-      if (b.x === b.px && b.y === b.py) { ctx.beginPath(); ctx.ellipse(0, -1, 3.2, 2.6, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(2.4, -3.6, 1.6, 0, 7); ctx.fill(); }
-      else { ctx.rotate(Math.atan2(b.vy, b.vx)); ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(1, 0); ctx.lineTo(-4, 4); ctx.stroke(); }
-      ctx.restore();
+    ctx.fillStyle = ctx.strokeStyle = '#140F1A'; ctx.lineCap = 'round';
+    ctx.beginPath(); // perched: a body and a head
+    for (const b of birds) if (b.on) { ctx.moveTo(b.x + 3.2 * bs, b.y - 1); ctx.ellipse(b.x, b.y - 1, 3.2 * bs, 2.6 * bs, 0, 0, 7); ctx.moveTo(b.x + 4 * bs, b.y - 3.6 * bs); ctx.arc(b.x + 2.4 * bs, b.y - 3.6 * bs, 1.6 * bs, 0, 7); }
+    ctx.fill();
+    ctx.lineWidth = 2.6 * bs; ctx.beginPath(); // in the air: a body along the heading...
+    for (const b of birds) if (!b.on) { const c = Math.cos(b.h), s = Math.sin(b.h); ctx.moveTo(b.x - c * 2 * bs, b.y - s * 2 * bs); ctx.lineTo(b.x + c * 1.8 * bs, b.y + s * 1.8 * bs); }
+    ctx.stroke();
+    ctx.lineWidth = 1.3 * bs; ctx.beginPath(); // ...and two wings, beating, the outer one longer in a turn
+    for (const b of birds) if (!b.on) {
+      const c = Math.cos(b.h), s = Math.sin(b.h), L = 4.6 * bs * (b.rest ? .45 : .5 + .45 * Math.sin(b.ph)), bank = Math.max(-.5, Math.min(.5, b.turn * 8)), l = L * (1 + bank), r = L * (1 - bank), bx = b.x - c * 1.8 * bs, by = b.y - s * 1.8 * bs;
+      ctx.moveTo(b.x, b.y); ctx.lineTo(bx - s * l, by + c * l); ctx.moveTo(b.x, b.y); ctx.lineTo(bx + s * r, by - c * r);
     }
+    ctx.stroke();
   };
   let raf = 0, last = 0, acc = 0, seen = false;
-  const tick = now => { raf = 0; acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if ((mode !== 'roost') && seen) raf = requestAnimationFrame(tick); };
-  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  cv.addEventListener('pointermove', e => {
-    if (reduce) return;
-    const r = cv.getBoundingClientRect(); cur = {x: e.clientX - r.left, y: e.clientY - r.top};
-    if (birds.some(b => (b.x - cur.x) ** 2 + (b.y - cur.y) ** 2 < AVOID * AVOID * .6)) { if (mode !== 'fly') startle(); idle = 0; wake(); }
-  });
-  const leave = () => { cur = null; };
-  cv.addEventListener('pointerleave', leave); cv.addEventListener('pointercancel', leave); cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') leave(); });
-  btn.addEventListener('click', () => {
-    if (!reduce) { startle(); return wake(); }
-    aloft = !aloft; // reduced motion: one still frame of the flock in the air, the next back on the wires
-    for (const b of birds) {
-      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd());
-      if (aloft) { b.x = W * .55 + Math.cos(a) * d * W * .28; b.y = H * .3 + Math.sin(a) * d * H * .16; b.vx = Math.cos(a + 1.6); b.vy = Math.sin(a + 1.6); } else { b.x = b.px; b.y = b.py; }
+  const tick = now => { raf = 0; acc = Math.min(Math.max(0, acc + (now - last) / 1000), .1); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); if (!quiet && seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (reduce) return draw(); quiet = false; if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } }; // reduced motion never runs the loop: every change is a jump
+  const poke = p => { // any movement over the sky: the first after rest puts them up; the rest keep the mark held
+    cur = p; later();
+    if (reduce) { // reduced motion: no flight, the mark simply appears, then the wires again after the pause
+      if (mode === 'fly') return;
+      mode = 'fly'; for (const b of birds) { b.x = b.gx; b.y = b.gy; b.vx = b.vy = 0; b.on = false; b.rest = true; b.h = HEAD; }
+      return draw();
     }
-    btn.textContent = aloft ? 'Let them land' : 'Startle the flock'; draw();
-  });
+    if (mode !== 'fly') startle();
+    wake();
+  };
+  const at = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+  cv.addEventListener('pointermove', e => poke(at(e)));
+  cv.addEventListener('pointerdown', e => poke(at(e)));
+  const leave = () => { cur = null; wake(); };
+  cv.addEventListener('pointerleave', leave); cv.addEventListener('pointercancel', leave); cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') leave(); });
+  btn.addEventListener('click', () => poke(null));
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
-  new ResizeObserver(build).observe(cv);
+  new ResizeObserver(() => build()).observe(cv);
+  document.fonts.load("italic 40px 'Fanwood Text'").then(() => { if (W && mode === 'roost') build(true); }); // the mark is cut from the face, so recut it once the face arrives
 }
 // phy-09 Iron filings (Schibsted Grotesk)
 {
@@ -1228,7 +1464,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // phy-12 Rubber-band list (Atkinson Hyperlegible)
 {
   const root = document.getElementById('phy-12'), box = root.querySelector('.p12-box'), rows = [...box.querySelectorAll('li')];
-  const DT = 1 / 60, K = 170, Z = 2 * Math.sqrt(K);
+  const DT = 1 / 60, K = 420, Z = 2 * Math.sqrt(K); // stiff enough to be back in about half a second
   const band = (x, d) => Math.sign(x) * (1 - 1 / (Math.abs(x) * .55 / d + 1)) * d; // the further you pull, the less it gives
   const spring = (o, v) => { v += (-K * o - Z * v) * DT; return [o + v * DT, v]; }; // critically damped: back without a wobble
   { let p = 100, w = 0, crossed = false; for (let i = 0; i < 60; i++) { [p, w] = spring(p, w); if (p < 0) crossed = true; }
@@ -1253,7 +1489,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wake = () => { if (!raf && seen) { last = performance.now(); acc = 0; raf = requestAnimationFrame(tick); } };
   box.addEventListener('wheel', e => {
     if (reduce || !pull(-e.deltaY * (e.deltaMode === 1 ? 40 : 1))) return;
-    e.preventDefault(); clearTimeout(timer); timer = setTimeout(release, 140);
+    e.preventDefault(); clearTimeout(timer); timer = setTimeout(release, 80);
   }, {passive: false});
   box.addEventListener('pointerdown', e => { if (reduce || e.pointerType !== 'mouse' || e.button) return; drag = e.clientY; box.setPointerCapture(e.pointerId); });
   box.addEventListener('pointermove', e => {

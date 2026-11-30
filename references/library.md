@@ -83,14 +83,14 @@ Canvas scenes pushed by the cursor, a finger or the keys, on a fixed timestep. E
 
 | id | Name | Use it when | Change before use | Font |
 |---|---|---|---|---|
-| phy-01 | Liquid reveal | The product takes one layer off another: a stripper, a cleaner, a restorer, any before and after | Both pictures, the brush size, how fast it heals | Rubik Wet Paint |
-| phy-02 | Knock them around | The product is a pile of small physical things: parts, sweets, tiles, toys | The shapes, their finishes, gravity and bounce | Gasoek One |
+| phy-01 | Liquid reveal | The product takes one layer off another: a stripper, a cleaner, a restorer, any before and after | Both surfaces, the brush size, how fast it heals | Instrument Serif |
+| phy-02 | Knock them around | The product is a pile of small physical things: parts, sweets, tiles, toys | The parts, their finishes, gravity and bounce | IBM Plex Sans Condensed |
 | phy-03 | Particle scatter | The product is made of something fine: flour, sand, pollen, data points, a crowd | The word or shape, the grain colour, the push and the spring | Alfa Slab One |
 | phy-04 | Hanging sign | A shop, a pub or a workshop has opening hours worth a sign | The sign's words and board, rope length, the bracket | Grenze Gotisch |
-| phy-05 | String curtain | Something sits behind a doorway: a back room, a members' area, a launch | The bead colours, string count, what is behind it | Coiny |
+| phy-05 | String curtain | Something sits behind a doorway: a back room, a members' area, a launch | The materials on offer (glass beads, ball chain, PVC strips, linen ribbons, timber beads), their colours and weights, what is behind it | Gilda Display |
 | phy-06 | Water ripple | Water, glass or anything seen through a surface: a pool, a spa, a drink | What lies under the water, the damping, the drop size | Federo |
-| phy-07 | Falling sand | Time, quantity or filling up is the story: a timer, a quota, a deadline | The vessel's shape, grain colours, how much it holds | Jersey 10 |
-| phy-08 | Flock | A crowd, a community or a migration is the product | The creatures, where they roost, the flocking weights | Fanwood Text |
+| phy-07 | Falling sand | Time, quantity or filling up is the story: a timer, a quota, a deadline | The vessel's shape, grain colours, how much it holds, what the reading counts | Albert Sans |
+| phy-08 | Flock | A crowd, a community or a migration is the product, and the logo should arrive the way they do | The creatures, the mark they form, where they roost, the flocking weights | Fanwood Text |
 | phy-09 | Iron filings | A quiet page for engineering, sensing or anything with a field; moving the magnet pulls the filings into the logo | The logo, the mark length and spacing, the field's reach | Schibsted Grotesk |
 | phy-10 | Toss the cards | A handful of short things to browse: postcards, recipes, products, team notes | The card copy and size, the table, friction | Yeseva One |
 | phy-11 | Balance scale | Two plans or two choices are weighed against each other | What each pan holds, the prices, the tilt scale | Brygada 1918 |
